@@ -62,9 +62,6 @@ table.ch tr:last-child td{border-bottom:0}
 .steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--tomate);color:#fff;font:800 16px "Baloo 2";display:grid;place-items:center}
 .lk{font:inherit;font-weight:800;color:var(--tomate-esc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;white-space:nowrap}
 .steps button{font:inherit;font-weight:800;color:var(--tomate-esc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
-.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.sw{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--linha);border-radius:999px;padding:5px 12px 5px 5px;font-size:14px}
-.sw i{width:26px;height:26px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.08)}
 footer{background:var(--carvao);color:#E9D9C6;padding:26px 0;font-size:14px}
 @media(max-width:960px){.hero .w{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){body{font-size:16px}.grid2{grid-template-columns:minmax(0,1fr)}.phone{height:720px}.links{display:none}
@@ -118,7 +115,7 @@ footer{background:var(--carvao);color:#E9D9C6;padding:26px 0;font-size:14px}
     <tr><td>Descoberta e mais informações</td><td>Receio de que a solução dê trabalho demais</td><td>Tela inicial direta, com “Como funciona” em três passos e convite por QR, código ou link. <button class="lk" data-t="home">Ver tela</button></td></tr>
     <tr><td>Contratação</td><td>Nem todos entram na sala rapidamente</td><td>Sala sem cadastro, que mostra quem já entrou. Dá para começar sem quem não vai e trazer a pessoa de volta. <button class="lk" data-t="sala">Ver tela</button></td></tr>
     <tr><td>1º uso</td><td>Faltam votos ou opções compatíveis</td><td>Restrições e orçamento filtram os lugares em segredo, qualquer um pode sugerir um lugar, a tela de espera mostra quem falta votar e a roleta resolve o empate. <button class="lk" data-t="pref">Ver tela</button></td></tr>
-    <tr><td>Uso contínuo</td><td>Precisa repetir as etapas a cada encontro</td><td>Grupo salvo, com pessoas que podem ser adicionadas ou removidas, e respostas da última vez já preenchidas. <button class="lk" data-t="grupo">Ver tela</button></td></tr>
+    <tr><td>Uso contínuo</td><td>Precisa repetir as etapas a cada encontro</td><td>Grupos salvos (criar, editar pessoas, excluir) e respostas da última vez já preenchidas. <button class="lk" data-t="novogrupo">Ver tela</button></td></tr>
     <tr><td>Abandono</td><td>Se continuar demorando, deixa de compensar</td><td>A decisão sai em poucos toques e o resultado pede um retorno rápido: “Foi fácil decidir?”. <button class="lk" data-t="win">Ver tela</button></td></tr>
    </tbody>
   </table></div>
@@ -138,7 +135,7 @@ footer{background:var(--carvao);color:#E9D9C6;padding:26px 0;font-size:14px}
   <div class="scroll"><table class="ch">
    <thead><tr><th>Mudança</th><th>Motivo</th></tr></thead>
    <tbody>
-    <tr><td>Grupos salvos, com opção de adicionar e remover pessoas e de excluir o grupo</td><td>O grupo da faculdade se repete toda semana, mas muda: tem dia em que alguém não vai.</td></tr>
+    <tr><td>Grupos salvos: criar grupo, adicionar e remover pessoas e excluir o grupo</td><td>O grupo da faculdade se repete toda semana, mas muda: tem dia em que alguém não vai.</td></tr>
     <tr><td>Remover alguém só da sala atual, com “Desfazer”</td><td>Tirar uma pessoa de uma decisão não pode apagá-la do grupo, e um toque errado precisa ter volta.</td></tr>
     <tr><td>Lugar sugerido entra de verdade na votação, no placar e na roleta</td><td>No storyboard o botão “Sugerir locais” não tinha consequência visível.</td></tr>
     <tr><td>Contador “X lugares combinam com você” enquanto a pessoa preenche</td><td>Mostra na hora o efeito do orçamento e das restrições, antes de travar o grupo.</td></tr>
@@ -147,14 +144,6 @@ footer{background:var(--carvao);color:#E9D9C6;padding:26px 0;font-size:14px}
     <tr><td>Mensagens para os casos sem saída: código errado, nenhum lugar serve para todos, todos vetados</td><td>Toda situação de erro agora explica o que aconteceu e oferece um próximo passo.</td></tr>
    </tbody>
   </table></div>
-  <h3 style="margin-top:30px">Identidade visual</h3>
-  <p class="muted" style="margin:4px 0 0">Cores de cozinha, com contraste adequado para leitura (WCAG AA). Fontes: Baloo 2 nos títulos e Nunito no texto, ambas arredondadas e amigáveis.</p>
-  <div class="swatches">
-   <span class="sw"><i style="background:#D63A25"></i>Tomate · ação</span>
-   <span class="sw"><i style="background:#FFC23D"></i>Açafrão · destaque</span>
-   <span class="sw"><i style="background:#1E7F47"></i>Manjericão · sim</span>
-   <span class="sw"><i style="background:#2B1A12"></i>Carvão · texto</span>
-   <span class="sw"><i style="background:#FFF8EE"></i>Farinha · fundo</span>
   </div>
  </div>
 </section>
@@ -164,6 +153,7 @@ footer{background:var(--carvao);color:#E9D9C6;padding:26px 0;font-size:14px}
   <h2>Como testar</h2>
   <p class="lead">Use o celular do topo da página ou abra o protótipo <a href="prototipo/" target="_blank" rel="noopener">em tela cheia</a>. Você joga como a Mari; João, Bete e Rafa são simulados e têm preferências próprias, que ficam em segredo.</p>
   <ol class="steps">
+   <li><b>Crie um grupo.</b> Na tela inicial, toque em “+ Novo grupo”, dê um nome e adicione pessoas. <button data-t="novogrupo">Abrir tela</button></li>
    <li><b>Gerencie o grupo.</b> Toque em “Turma do intervalo”, remova alguém e use “Desfazer”. Adicione uma pessoa pelo nome. “Excluir grupo” pede confirmação. <button data-t="grupo">Abrir tela</button></li>
    <li><b>Monte a sala.</b> Toque em “Nova decisão com este grupo”. Dá para tirar alguém só desta decisão e trazer de volta. <button data-t="sala">Abrir tela</button></li>
    <li><b>Responda e sugira um lugar.</b> Mova o orçamento e veja o contador mudar. Sugira um lugar (ex.: “Padaria Central”): ele aparece na votação. <button data-t="pref">Abrir tela</button></li>
@@ -179,7 +169,7 @@ footer{background:var(--carvao);color:#E9D9C6;padding:26px 0;font-size:14px}
 
 <script>
 {
-const TELAS=[['home','Início'],['grupo','Grupo'],['sala','Sala'],['pref','Preferências'],['wait','Espera'],['vote','Votação'],['placar','Placar'],['roleta','Roleta'],['win','Resultado'],['mesa','Modo Mesa']];
+const TELAS=[['home','Início'],['novogrupo','Novo grupo'],['grupo','Grupo'],['sala','Sala'],['pref','Preferências'],['wait','Espera'],['vote','Votação'],['placar','Placar'],['roleta','Roleta'],['win','Resultado'],['mesa','Modo Mesa']];
 const frame=document.getElementById('proto'),jump=document.getElementById('jump');
 function marca(k){for(const b of jump.children)b.classList.toggle('on',b.dataset.t===k)}
 function abrir(k,scroll){frame.contentWindow.location.hash=k;marca(k);if(scroll)document.getElementById('inicio').scrollIntoView()}
