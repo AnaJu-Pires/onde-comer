@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onde Comer? · Protótipo navegável · GRUIHCO</title>
+<meta name="description" content="Protótipo navegável do app Onde Comer?, para decisões alimentares em grupo. Projeto da disciplina GRUIHCO (IFSP Guarulhos, 2026/2).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cpath d='M48 8 88 84Q48 98 8 84Z' fill='%23FFC23D' stroke='%23B42E1C' stroke-width='6'/%3E%3Ccircle cx='46' cy='52' r='8' fill='%23D63A25'/%3E%3Ccircle cx='32' cy='74' r='7' fill='%23D63A25'/%3E%3Ccircle cx='62' cy='74' r='7' fill='%23D63A25'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amigável e apetitoso, mas com rigor de documentação acadêmica
+   IDEA: um cardápio de restaurante: seções como "pratos", fichas e etiquetas
+   PICTURE: o próprio protótipo rodando num celular, no topo
+   COLOUR/TYPE: Tomate, Açafrão, Manjericão, Carvão, Farinha; Baloo 2 + Nunito
+   LAYOUT: faixa açafrão com o protótipo; depois seções em coluna legível, tabelas e fichas */
+:root{color-scheme:light;
+ --tomate:#D63A25;--tomate-esc:#B42E1C;--acafrao:#FFC23D;--manjericao:#1E7F47;--carvao:#2B1A12;--farinha:#FFF8EE;--canela:#6B5546;--neutro:#6F6259;--linha:#EADBC8;--soft:#FFF1DE}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--farinha);color:var(--carvao);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,42px);margin-bottom:10px}
+h3{font-size:22px}
+p{margin:.5em 0}
+a{color:var(--tomate-esc);font-weight:700}
+.w{max-width:1160px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(44px,6vw,80px) 0}
+.lead{font-size:19px;max-width:62ch}
+.muted{color:var(--canela)}
+nav.top{position:sticky;top:0;z-index:20;background:rgba(255,248,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha)}
+nav.top .w{display:flex;align-items:center;gap:18px;min-height:60px}
+.brand{font:800 22px "Baloo 2";color:var(--carvao);text-decoration:none;display:flex;align-items:center;gap:8px;flex:none}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.links a{flex:none;color:var(--carvao);text-decoration:none;font:700 14px Nunito;padding:8px 7px;border-radius:999px}
+.links a:hover{background:var(--soft)}
+/* hero */
+.hero{background:var(--acafrao);padding:clamp(32px,5vw,64px) 0}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;align-items:center}
+.kicker{display:inline-block;background:var(--carvao);color:#fff;font:800 13px Nunito;padding:6px 12px;border-radius:999px}
+.hero h1{font-size:clamp(46px,7vw,84px);margin:14px 0 8px}
+.hero .lead{font-size:20px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.fact{background:rgba(255,255,255,.6);border-radius:16px;padding:12px 14px}
+.fact b{display:block;font-size:13px;color:var(--canela)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:800 16px Nunito;border:0;border-radius:16px;min-height:52px;padding:0 22px;cursor:pointer;background:var(--tomate);color:#fff;text-decoration:none}
+.btn:hover{background:var(--tomate-esc)}
+.btn.sec{background:var(--carvao)}
+.btn.ghost{background:transparent;color:var(--carvao);border:2px solid var(--carvao)}
+:focus-visible{outline:3px solid #1565c0;outline-offset:3px}
+.phone{width:100%;max-width:390px;height:780px;margin:0 auto;border:12px solid #15100c;border-radius:46px;overflow:hidden;background:#fff;box-shadow:0 34px 70px -24px rgba(43,26,18,.55)}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.jump{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.jump button{font:700 13px Nunito;border:2px solid var(--carvao);background:transparent;color:var(--carvao);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.jump button:hover,.jump button.on{background:var(--carvao);color:#fff}
+/* generic */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:20px;padding:20px}
+.card h3{margin-bottom:6px}
+.pill{display:inline-block;font:800 12px Nunito;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--carvao);margin:0 4px 4px 0}
+.pill.r{background:#FBD9D2}.pill.g{background:#CFEBD9}.pill.y{background:#FFE7A6}
+.quote{font:700 18px/1.4 Nunito;border-left:5px solid var(--tomate);padding-left:14px;margin:12px 0}
+.alt{background:var(--soft)}
+.dark{background:var(--carvao);color:#FFF3DC}.dark .muted{color:#D9C3AA}.dark a{color:var(--acafrao)}
+table{width:100%;border-collapse:collapse;font-size:15px;background:#fff;border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--linha);vertical-align:top}
+th{background:var(--carvao);color:#fff;font-weight:800;font-size:14px}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto;border-radius:16px;border:1px solid var(--linha)}
+.num{font:800 15px "Baloo 2";color:var(--tomate-esc);white-space:nowrap}
+/* persona */
+.persona{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start}
+.face{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 26px "Baloo 2"}
+/* journey */
+.journey{display:grid;grid-template-columns:repeat(7,minmax(136px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.step{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:14px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px}
+.step .mood{height:10px;border-radius:9px}
+.step b{font:800 18px "Baloo 2"}
+.step small{color:var(--canela);font-size:14px;line-height:1.4}
+.step .pain{font-size:13px;background:#FBD9D2;border-radius:10px;padding:6px 8px}
+.step .gain{font-size:13px;background:#CFEBD9;border-radius:10px;padding:6px 8px}
+.curve{width:100%;height:120px;display:block;margin:6px 0 12px}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.node{background:#fff;border:2px solid var(--carvao);border-radius:14px;padding:8px 12px;font:800 15px Nunito;cursor:pointer;color:var(--carvao);min-height:44px}
+.node:hover{background:var(--acafrao)}
+.node.dec{border-style:dashed;cursor:default;background:var(--soft)}
+.arrow{font-weight:800;color:var(--canela)}
+.branch{margin:10px 0 0 0;padding:12px 14px;border-left:4px solid var(--acafrao);background:#fff;border-radius:0 14px 14px 0}
+/* palette */
+.sw{border-radius:18px;overflow:hidden;border:1px solid var(--linha);background:#fff}
+.sw .c{height:96px;display:flex;align-items:flex-end;padding:10px;font:800 13px Nunito}
+.sw .t{padding:10px 12px;font-size:14px;line-height:1.4}
+.sw .t b{font-size:16px}
+.typo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.spec{font-family:"Baloo 2";font-size:56px;font-weight:800;line-height:1}
+.demo{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.demo .v{border:0;border-radius:16px;min-height:64px;min-width:92px;color:#fff;font:800 15px Nunito;display:grid;place-items:center}
+.chip{font:700 14px Nunito;border:2px solid var(--linha);background:#fff;border-radius:999px;padding:7px 14px}
+.chip.on{background:var(--carvao);color:#fff;border-color:var(--carvao)}
+.steps-num{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps-num li{counter-increment:s;background:#fff;border:1px solid var(--linha);border-radius:16px;padding:12px 14px 12px 58px;position:relative}
+.steps-num li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--tomate);color:#fff;font:800 16px "Baloo 2";display:grid;place-items:center}
+.refs{font-size:15px;padding-left:20px}.refs li{margin-bottom:8px}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.member{background:rgba(255,255,255,.08);border-radius:18px;padding:18px;text-align:center}
+.member .face{margin:0 auto 10px}
+footer{padding:28px 0;font-size:14px}
+details{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+summary{font-weight:800;cursor:pointer}
+@media(max-width:960px){.hero .w{grid-template-columns:minmax(0,1fr)}.grid4,.team{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){body{font-size:16px}.grid2,.typo{grid-template-columns:minmax(0,1fr)}.phone{height:700px}.facts{grid-template-columns:minmax(0,1fr)}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--linha)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8em;font-weight:800;color:var(--canela);font-size:13px}.stack td:empty{display:none}}
+@media(max-width:420px){.grid4,.team{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Seções">
+ <div class="w">
+  <a class="brand" href="#inicio"><svg width="26" height="26" viewBox="0 0 96 96" aria-hidden="true"><path d="M48 8 88 84Q48 98 8 84Z" fill="#FFC23D" stroke="#B42E1C" stroke-width="7"/><circle cx="46" cy="52" r="8" fill="#D63A25"/><circle cx="32" cy="74" r="7" fill="#D63A25"/><circle cx="62" cy="74" r="7" fill="#D63A25"/></svg>Onde Comer?</a>
+  <div class="links">
+   <a href="#problema">Problema</a><a href="#usuarios">Usuários</a><a href="#jornada">Jornada</a><a href="#alternativas">Alternativas</a><a href="#prototipo">Protótipo</a><a href="#heuristicas">Heurísticas</a><a href="#requisitos">Requisitos</a><a href="#fluxo">Fluxo</a><a href="#design">Design system</a><a href="#avaliacao">Avaliação</a><a href="#equipe">Equipe</a>
+  </div>
+ </div>
+</nav>
+
+<header class="hero" id="inicio">
+ <div class="w">
+  <div>
+   <span class="kicker">GRUIHCO · Protótipo navegável · 1º ciclo</span>
+   <h1>Onde Comer?</h1>
+   <p class="lead">Um app para decidir onde comer em grupo. Ele junta as restrições alimentares, o orçamento e as vontades de cada pessoa, faz uma votação secreta e, se der empate, sorteia na roleta.</p>
+   <div class="facts">
+    <div class="fact"><b>Equipe (ECO)</b>Ana Júlia, Gabriel de Souza, Maria Eduarda e Raul Melo</div>
+    <div class="fact"><b>Disciplina</b>Interação Humano-Computador · IFSP Guarulhos · 2026/2 · Prof. Thiago</div>
+    <div class="fact"><b>Cenário prototipado</b>A turma com 1h de intervalo que não decide onde almoçar</div>
+    <div class="fact"><b>Formato</b>Protótipo HTML/CSS/JS navegável, mobile-first, sem instalação</div>
+   </div>
+   <div class="cta">
+    <a class="btn" href="prototipo/" target="_blank" rel="noopener">Abrir protótipo em tela cheia</a>
+    <a class="btn ghost" href="#roteiro">Roteiro para testar</a>
+   </div>
+  </div>
+  <div>
+   <div class="phone"><iframe id="proto" src="prototipo/index.html" title="Protótipo navegável do app Onde Comer?" loading="eager"></iframe></div>
+   <div class="jump" id="jump" aria-label="Ir direto para uma tela do protótipo"></div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="problema">
+ <div class="w grid2" style="align-items:start">
+  <div>
+   <h2>O problema: “onde a gente vai?”</h2>
+   <p class="lead">No intervalo, o grupo sai da sala com fome e pouco tempo. Ninguém quer impor a escolha, cada um tem uma restrição ou um limite de gasto que fica sem jeito de dizer, e a conversa gira em círculos até alguém escolher “qualquer coisa”.</p>
+   <p class="quote">“Tanto faz.” “Pizza?” “Tô sem grana e sou vegetariano.” “Onde a gente vai?”</p>
+   <p class="muted" style="font-size:15px">Falas do storyboard da Atividade 13, base do cenário principal.</p>
+  </div>
+  <div class="card">
+   <h3>O que a literatura diz</h3>
+   <p><b>Escolher para o grupo gera ansiedade.</b> Um estudo de cinco anos, com mais de 2.000 participantes, publicado no <i>Journal of Marketing Research</i>, mostra que escolher por várias pessoas é psicologicamente diferente, e mais estressante, do que escolher só para si.</p>
+   <p><b>Opções demais travam a decisão.</b> Iyengar e Lepper (2000) mostraram que conjuntos grandes de opções reduzem a motivação para escolher e a satisfação com a escolha. Por isso o app limita a votação a no máximo 5 ou 6 lugares, já filtrados.</p>
+   <p><b>Pressão de tempo agrava o efeito.</b> Jessup e colegas (2019) concluíram que a pressão de tempo, mais do que a dificuldade de comparar opções, é o que tende a produzir o excesso de escolha. É exatamente a situação de um intervalo de 1h.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="usuarios">
+ <div class="w">
+  <h2>Quem usa: proto-personas</h2>
+  <p class="lead">Personagens do storyboard, cada um representando um comportamento recorrente em decisões de grupo. São proto-personas (hipóteses da equipe) e ainda devem ser validadas no teste com usuários.</p>
+  <div class="grid4" style="margin-top:20px">
+   <div class="card persona"><div class="face" style="background:#D63A25">M</div><div><h3>Mari</h3><span class="pill r">organizadora</span><p>Pega o celular quando ninguém decide. Quer resolver rápido sem parecer mandona.</p><p class="muted" style="font-size:14px"><b>Precisa de:</b> criar e convidar em segundos.</p></div></div>
+   <div class="card persona"><div class="face" style="background:#C25E00">J</div><div><h3>João</h3><span class="pill y">“tanto faz”</span><p>Indeciso. Topa quase tudo, mas tem um ou dois lugares que não aguenta mais.</p><p class="muted" style="font-size:14px"><b>Precisa de:</b> votar neutro e vetar só o que não quer.</p></div></div>
+   <div class="card persona"><div class="face" style="background:#1565C0">B</div><div><h3>Bete</h3><span class="pill">tem vontade</span><p>Sabe o que quer (“pizza?”), mas não quer passar por cima dos outros.</p><p class="muted" style="font-size:14px"><b>Precisa de:</b> expressar a vontade com peso justo.</p></div></div>
+   <div class="card persona"><div class="face" style="background:#1E7F47">R</div><div><h3>Rafa</h3><span class="pill g">vegetariano · orçamento curto</span><p>Tem restrição e pouco dinheiro, e fica constrangido de explicar isso toda vez.</p><p class="muted" style="font-size:14px"><b>Precisa de:</b> filtros privados que valem para todos.</p></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="jornada">
+ <div class="w">
+  <h2>Jornada do usuário: cenário principal</h2>
+  <p class="lead">Do início do intervalo até a mesa. A linha mostra a emoção estimada do grupo em cada etapa. Os quadros vermelhos são as dores da situação atual, e os verdes, o que o app faz em cada ponto.</p>
+  <svg class="curve" viewBox="0 0 700 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L50 40 L150 95 L250 70 L350 45 L450 55 L550 30 L650 12 L700 12" fill="none" stroke="#D63A25" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><line x1="0" x2="700" y1="60" y2="60" stroke="#EADBC8" stroke-dasharray="6 6" vector-effect="non-scaling-stroke"/></svg>
+  <div class="journey" tabindex="0" aria-label="Etapas da jornada">
+   <div class="step"><div class="mood" style="background:#FFC23D"></div><b>1. Intervalo</b><small>Toca o sinal: 1h para comer e voltar.</small><div class="pain">Fome + pressa</div></div>
+   <div class="step"><div class="mood" style="background:#D63A25"></div><b>2. Impasse</b><small>“Tanto faz”, “pizza?”, “tô sem grana”.</small><div class="pain">Ninguém decide; restrições ficam sem jeito de dizer</div></div>
+   <div class="step"><div class="mood" style="background:#FFC23D"></div><b>3. Mari cria a sala</b><small>Convida por QR, código ou link.</small><div class="gain">Entrar leva segundos, sem cadastro dos amigos</div></div>
+   <div class="step"><div class="mood" style="background:#4CC07E"></div><b>4. Preferências</b><small>Cada um marca restrições, orçamento e vontades.</small><div class="gain">Privado: Rafa não precisa se explicar</div></div>
+   <div class="step"><div class="mood" style="background:#4CC07E"></div><b>5. Votação secreta</b><small>Um lugar por vez: sim, tanto faz ou não.</small><div class="gain">Sem pressão social; o “não” é anônimo</div></div>
+   <div class="step"><div class="mood" style="background:#4CC07E"></div><b>6. Placar e roleta</b><small>Se empatar, a roleta sorteia.</small><div class="gain">Desempate imparcial e divertido</div></div>
+   <div class="step"><div class="mood" style="background:#1E7F47"></div><b>7. Bora!</b><small>Rota até o lugar ou delivery.</small><div class="gain">Decisão em cerca de 2 min (meta a validar)</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="alternativas">
+ <div class="w">
+  <h2>Alternativas de design e decisão</h2>
+  <p class="lead">Na Atividade 13 a equipe desenhou duas propostas em storyboard. Comparamos as duas pelos critérios do problema e combinamos os pontos fortes de cada uma.</p>
+  <div class="grid2" style="margin:20px 0">
+   <div class="card"><span class="pill r">Proposta 1</span><h3>Voto individual e secreto</h3><p>Cada pessoa usa o próprio celular, informa restrições e orçamento antes de votar e vota em segredo. Um “não” elimina a opção, e o empate vai para a roleta.</p></div>
+   <div class="card"><span class="pill y">Proposta 2</span><h3>Rápido (Modo Mesa)</h3><p>Um único celular passa de mão em mão. O app sugere 5 opções e cada pessoa veta uma. A roleta decide entre as que sobraram.</p></div>
+  </div>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Critério</th><th>Proposta 1 · voto secreto</th><th>Proposta 2 · Modo Mesa</th></tr></thead>
+   <tbody>
+    <tr><td>Considera restrições e orçamento de cada um</td><td>Sim, antes da votação</td><td>Só pelo veto</td></tr>
+    <tr><td>Privacidade (ninguém precisa se expor)</td><td>Alta: tudo é secreto</td><td>Média: os outros veem a tela passando</td></tr>
+    <tr><td>Precisa de internet e de vários celulares</td><td>Sim</td><td>Não, só um celular</td></tr>
+    <tr><td>Expressividade do voto</td><td>3 níveis (sim, tanto faz, não)</td><td>Só veto</td></tr>
+    <tr><td>Velocidade para grupos pequenos</td><td>Boa</td><td>Muito boa</td></tr>
+   </tbody>
+  </table></div>
+  <div class="card" style="margin-top:20px;border:2px solid var(--manjericao)">
+   <h3>Decisão</h3>
+   <p>A <b>Proposta 1 é o fluxo principal</b>, porque é a única que atende ao requisito central do projeto: considerar restrições e orçamento individuais com privacidade. A <b>Proposta 2 virou o “Modo Mesa”</b>, um fluxo secundário na tela inicial para quando falta internet ou alguém não tem o app. Assim, as duas alternativas foram aproveitadas.</p>
+  </div>
+  <h3 style="margin:28px 0 10px">Do baixa fidelidade para o navegável: o que mudou</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Mudança</th><th>Por quê</th></tr></thead>
+   <tbody>
+    <tr><td>Contador “X lugares combinam com você” ao vivo nas preferências</td><td>Mostra na hora o efeito dos filtros (visibilidade do estado) e evita chegar a uma votação vazia.</td></tr>
+    <tr><td>“Estou pronto” desativado quando nenhum lugar combina</td><td>Prevenção de erro: o usuário corrige antes de travar o grupo.</td></tr>
+    <tr><td>Nova tela “Sala de espera” com status de cada pessoa</td><td>No storyboard não ficava claro quando a votação começava.</td></tr>
+    <tr><td>Botão “Desfazer último voto” e confirmação ao sair da votação</td><td>Controle e liberdade do usuário: errar um toque não pode custar a rodada.</td></tr>
+    <tr><td>Botão “?” com a regra de pontuação e legenda fixa no cartão de voto</td><td>A regra “sim = 2, tanto faz = 1, não elimina” era um balão do storyboard; agora fica visível dentro do app.</td></tr>
+    <tr><td>Placar mostra “vetado” sem dizer quem vetou</td><td>Mantém o voto secreto, que é a proposta de valor.</td></tr>
+    <tr><td>Estados vazios: “nenhum lugar sobrou” e “todos foram vetados”</td><td>Toda situação sem saída agora oferece uma ação de recuperação.</td></tr>
+    <tr><td>Cores com contraste AA, ícone e texto em cada voto, alvos de 44 px ou mais</td><td>Acessibilidade: o significado nunca depende só da cor.</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band" id="prototipo">
+ <div class="w grid2" style="align-items:start">
+  <div>
+   <h2 id="roteiro">Roteiro para testar o protótipo</h2>
+   <p class="lead">O protótipo está no celular do topo da página, ou <a href="prototipo/" target="_blank" rel="noopener">em tela cheia</a>. João, Bete e Rafa são simulados; você joga como a Mari.</p>
+   <ol class="steps-num">
+    <li><b>Crie a sala.</b> Toque em “Criar sala”, veja o QR e o código e toque em “Começar”.</li>
+    <li><b>Informe suas preferências.</b> Mova o orçamento para R$ 18 e veja o contador cair. Volte para R$ 25 e toque em “Estou pronto”.</li>
+    <li><b>Vote.</b> Dê “Sim” para Pizzaria e Cantina. Teste o “Desfazer último voto” e o botão “?”.</li>
+    <li><b>Resolva o empate.</b> No placar as duas empatam; gire a roleta e veja o resultado.</li>
+    <li><b>Teste um erro.</b> No início, digite um código errado em “Entrar numa sala”.</li>
+    <li><b>Modo Mesa.</b> No início, toque em “Modo Mesa”, corte uma opção por pessoa e deixe a roleta decidir.</li>
+   </ol>
+  </div>
+  <div>
+   <h3 style="margin-bottom:10px">Regra de decisão</h3>
+   <div class="card">
+    <p style="margin-top:0">Para cada lugar <i>L</i> que passou pelos filtros de todos:</p>
+    <p class="quote" style="font-family:ui-monospace,monospace;font-size:15px;font-weight:600">pontos(L) = Σ voto(pessoa, L)<br>sim = 2 · tanto faz = 1 · não = veto</p>
+    <p>Lugares com veto saem. Vence a maior pontuação; se houver empate, a roleta sorteia com chance igual entre os empatados.</p>
+    <p class="muted" style="font-size:15px"><b>Limitação conhecida:</b> uma pessoa pode vetar tudo. No protótipo isso leva a uma nova rodada; na próxima versão, pensamos em limitar a 1 ou 2 vetos por pessoa. Esse ponto deve ser observado no teste.</p>
+   </div>
+   <h3 style="margin:22px 0 10px">Diferenciais em relação a apps parecidos</h3>
+   <div class="card">
+    <p style="margin-top:0">Apps como Where2Eat, Tine e Tenderly Eats usam o modelo de “match” por deslize, em que o grupo desliza por restaurantes até todos gostarem do mesmo. O MealDuel e o GetTogether já trazem votação e duelo de desempate.</p>
+    <p>O <b>Onde Comer?</b> se diferencia por tratar <b>restrições e orçamento individuais de forma privada antes da votação</b>, por ter o <b>voto neutro</b> (“tanto faz”), que é a fala mais comum do problema, e pelo <b>Modo Mesa</b> com um celular só.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="heuristicas">
+ <div class="w">
+  <h2>As 10 heurísticas de Nielsen no protótipo</h2>
+  <p class="lead">Cada heurística aparece em pelo menos uma tela. Use o atalho para abrir a tela no protótipo.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>#</th><th>Heurística</th><th>Como aparece</th><th>Tela</th></tr></thead>
+   <tbody id="heur"></tbody>
+  </table></div>
+ </div>
+</section>
+
+<section class="band" id="requisitos">
+ <div class="w">
+  <h2>Requisitos</h2>
+  <p class="lead">Requisitos funcionais priorizados com MoSCoW (Must, Should, Could), rastreados até a tela que os implementa no protótipo.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>ID</th><th>Requisito funcional</th><th>Prioridade</th><th>Tela</th></tr></thead>
+   <tbody id="rf"></tbody>
+  </table></div>
+  <h3 style="margin:30px 0 10px">Requisitos não funcionais</h3>
+  <div class="grid3" id="rnf"></div>
+  <h3 style="margin:30px 0 10px">Histórias de usuário e critérios de aceitação</h3>
+  <div id="hu"></div>
+ </div>
+</section>
+
+<section class="band alt" id="fluxo">
+ <div class="w">
+  <h2>Fluxo de navegação</h2>
+  <p class="lead">Mapa das telas e dos caminhos possíveis. Clique em uma tela para abri-la no protótipo do topo.</p>
+  <div class="card">
+   <p style="margin-top:0"><b>Fluxo principal (Proposta 1)</b></p>
+   <div class="flow" id="flow1"></div>
+   <div class="branch"><b>Desvios:</b> nenhum lugar combina → volta para Preferências · todos vetados → nova votação · sem empate → vai direto para o Vencedor · sair durante a votação → confirmação</div>
+   <p style="margin-top:20px"><b>Fluxo alternativo (Proposta 2 · Modo Mesa)</b></p>
+   <div class="flow" id="flow2"></div>
+   <div class="branch"><b>Repete para cada pessoa:</b> Vez de X → Passe o celular. Se sobrar só um lugar, ele vence sem roleta.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="design">
+ <div class="w">
+  <h2>Design system</h2>
+  <p class="lead">A paleta vem da cozinha: tomate, açafrão e manjericão. Cores quentes estão associadas a comida e apetite, e o verde reforça “sim” e “vegetariano”. Cada cor tem uma função fixa, para manter a consistência.</p>
+  <div class="grid4" id="pal" style="margin:20px 0"></div>
+  <div class="typo" style="margin-top:28px">
+   <div class="card"><span class="pill">Títulos</span><div class="spec">Baloo 2</div><p>Arredondada e expressiva, lembra letreiro de lanchonete. Usada em títulos e números de destaque (pesos 600 a 800).</p></div>
+   <div class="card"><span class="pill">Texto</span><div class="spec" style="font-family:Nunito">Nunito</div><p>Sem serifa, de terminais arredondados e ótima leitura em telas pequenas. Corpo a partir de 16 px, rótulos com no mínimo 13 px.</p></div>
+  </div>
+  <h3 style="margin:28px 0 12px">Componentes</h3>
+  <div class="card">
+   <div class="demo">
+    <span class="btn" style="pointer-events:none">Botão primário</span>
+    <span class="btn ghost" style="pointer-events:none">Secundário</span>
+    <span class="chip on">chip ativo</span><span class="chip">chip</span>
+    <span class="v" style="background:var(--tomate-esc)">✕ Não</span><span class="v" style="background:var(--neutro)">~ Tanto faz</span><span class="v" style="background:var(--manjericao)">✓ Sim</span>
+   </div>
+   <p class="muted" style="margin-bottom:0;font-size:15px">Os botões de voto combinam cor, símbolo e texto. Os alvos de toque têm no mínimo 44 px, e o botão principal de cada tela fica sempre no rodapé, ao alcance do polegar (Lei de Fitts).</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="avaliacao">
+ <div class="w grid2" style="align-items:start">
+  <div>
+   <h2>Plano de avaliação</h2>
+   <p class="lead">Próximo passo do ciclo: teste de usabilidade com grupos de colegas do campus, usando a técnica de pensar em voz alta. Os resultados ainda não foram coletados.</p>
+   <div class="card">
+    <p style="margin-top:0"><b>Participantes:</b> 5 estudantes do IFSP Guarulhos, em grupos de 3 a 4. Segundo Nielsen, cerca de 5 usuários já revelam a maior parte dos problemas de usabilidade.</p>
+    <p><b>Métricas:</b> taxa de sucesso por tarefa, tempo até a decisão, número de erros e pedidos de ajuda, e questionário SUS (a média de referência é 68).</p>
+    <p style="margin-bottom:0"><b>Meta:</b> grupo decide em até 2 minutos, com sucesso de pelo menos 80% nas tarefas 1 a 4.</p>
+   </div>
+  </div>
+  <div>
+   <h3 style="margin-bottom:10px">Tarefas do teste</h3>
+   <div class="scroll"><table class="stack">
+    <thead><tr><th>Tarefa</th><th>Sucesso quando…</th></tr></thead>
+    <tbody>
+     <tr><td>T1 · Criar uma sala e convidar o grupo</td><td>chega à tela de preferências</td></tr>
+     <tr><td>T2 · Informar que é vegetariano e pode gastar até R$ 20</td><td>filtros corretos antes de “Estou pronto”</td></tr>
+     <tr><td>T3 · Votar e corrigir um voto errado</td><td>usa “Desfazer” sem ajuda</td></tr>
+     <tr><td>T4 · Resolver um empate</td><td>gira a roleta e vê o vencedor</td></tr>
+     <tr><td>T5 · Decidir com um celular só</td><td>conclui o Modo Mesa</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="equipe">
+ <div class="w">
+  <h2>Equipe</h2>
+  <p class="lead muted">Engenharia da Computação (ECO) · GRUIHCO · Interação Humano-Computador · IFSP Campus Guarulhos · 2º semestre de 2026 · Prof. Thiago</p>
+  <div class="team" style="margin-top:22px">
+   <div class="member"><div class="face" style="background:#D63A25">A</div><b>Ana Júlia</b></div>
+   <div class="member"><div class="face" style="background:#C25E00">G</div><b>Gabriel de Souza</b></div>
+   <div class="member"><div class="face" style="background:#1565C0">M</div><b>Maria Eduarda</b></div>
+   <div class="member"><div class="face" style="background:#1E7F47">R</div><b>Raul Melo</b></div>
+  </div>
+  <div class="grid2" style="margin-top:36px;align-items:start">
+   <div>
+    <h3 style="margin-bottom:8px">Histórico de versões</h3>
+    <p><b>v0.1</b> · Storyboards de baixa fidelidade, Propostas 1 e 2 (Atividade 13).</p>
+    <p><b>v1.0</b> · Protótipo navegável com revisão das propostas, fluxo principal e Modo Mesa (dez/2026).</p>
+    <p class="muted" style="font-size:15px">Página estática em HTML, CSS e JavaScript puros, sem dependências além das fontes do Google, versionada com Git e publicada no GitHub Pages.</p>
+   </div>
+   <div>
+    <h3 style="margin-bottom:8px">Referências</h3>
+    <ol class="refs">
+     <li>Nielsen, J. <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">10 Usability Heuristics for User Interface Design</a>. Nielsen Norman Group, 1994 (atualizado em 2024).</li>
+     <li>Nielsen, J. <a href="https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/">Why You Only Need to Test with 5 Users</a>. NN/g, 2000.</li>
+     <li>Iyengar, S. S.; Lepper, M. R. <a href="https://faculty.washington.edu/jdb/345/345%20Articles/Iyengar%20&amp;%20Lepper%20(2000).pdf">When Choice is Demotivating</a>. <i>Journal of Personality and Social Psychology</i>, 2000.</li>
+     <li>Jessup, R. K. et al. <a href="https://www.apa.org/pubs/highlights/spotlight/issue-160">Hurry up and decide: Empirical tests of the choice overload effect</a>. <i>Decision</i> (APA), 2019.</li>
+     <li>Jones, S. <a href="https://modernrestaurantmanagement.com/understanding-the-hidden-anxiety-behind-group-ordering/">Understanding the Hidden Anxiety Behind Group Ordering</a>. Modern Restaurant Management (entrevista sobre estudo no <i>Journal of Marketing Research</i>).</li>
+     <li>W3C. <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a>, 2023.</li>
+     <li>Brooke, J. SUS: A “quick and dirty” usability scale. In: <i>Usability Evaluation in Industry</i>, 1996.</li>
+     <li>Barbosa, S. D. J.; Silva, B. S. <i>Interação Humano-Computador</i>. Elsevier, 2010.</li>
+     <li>Rogers, Y.; Sharp, H.; Preece, J. <i>Design de Interação: além da interação humano-computador</i>. Bookman.</li>
+     <li>Sommerville, I. <i>Engenharia de Software</i>. Pearson.</li>
+     <li>Benchmark: <a href="https://apps.apple.com/us/app/id6757765189">Where2Eat</a>, <a href="https://apps.apple.com/us/app/-/id1464574308">Tine</a>, <a href="https://apps.apple.com/app/id6794659747">MealDuel</a>, <a href="https://apps.apple.com/us/app/-/id6752873456">GetTogether</a> (App Store, consultados em dez/2026).</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+<footer class="dark"><div class="w muted">Onde Comer? · Protótipo acadêmico. Restaurantes, preços e participantes são fictícios.</div></footer>
+
+<script>
+{
+const TELAS=[['home','Início'],['sala','Nova sala'],['pref','Preferências'],['wait','Sala de espera'],['vote','Votação'],['placar','Placar'],['roleta','Roleta'],['win','Vencedor'],['mesa','Modo Mesa'],['mveto','Mesa: veto'],['mpass','Mesa: passar']];
+const NOME=Object.fromEntries(TELAS);
+const frame=document.getElementById('proto'),jump=document.getElementById('jump');
+function abrir(k,scroll){frame.contentWindow.location.hash=k;if(scroll)document.getElementById('inicio').scrollIntoView();marca(k)}
+function marca(k){for(const b of jump.children)b.classList.toggle('on',b.dataset.t==k)}
+jump.innerHTML=TELAS.map(([k,t])=>`<button data-t="${k}">${t}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){abrir(b.dataset.t,!jump.contains(b))}});
+frame.addEventListener('load',()=>{try{frame.contentWindow.addEventListener('hashchange',()=>marca(frame.contentWindow.location.hash.slice(1)))}catch(e){}});
+const tbtn=k=>`<button class="node" data-t="${k}" style="min-height:36px;padding:4px 10px;font-size:13px">${NOME[k]}</button>`;
+const H=[
+ ['Visibilidade do status do sistema','Barra de progresso na votação (“lugar 2 de 5”), status “pronto/respondendo” de cada pessoa e contador de lugares que combinam.',['vote','wait','pref']],
+ ['Correspondência com o mundo real','Linguagem do grupo (“tanto faz”, “bora!”), roleta como metáfora de sorteio, Modo Mesa como “passar o celular”.',['vote','roleta','mpass']],
+ ['Controle e liberdade do usuário','Desfazer último voto, voltar em todas as telas e “pular (tanto faz)” no Modo Mesa.',['vote','mveto']],
+ ['Consistência e padrões','Verde é sempre “sim”, vermelho é sempre “não” ou ação principal; o botão principal fica sempre no rodapé.',['vote','pref']],
+ ['Prevenção de erros','“Estou pronto” desativado sem lugares compatíveis, confirmação ao sair da votação e no Modo Mesa não dá para cortar o último lugar.',['pref','vote','mveto']],
+ ['Reconhecimento em vez de memorização','Legenda de pontos fixa no cartão de voto; lugares cortados continuam visíveis e riscados.',['vote','mveto']],
+ ['Flexibilidade e eficiência de uso','Entrar por QR, código ou link; grupo fixo salvo; Modo Mesa para quem não tem o app.',['sala','home','mesa']],
+ ['Estética e design minimalista','Um lugar por vez na votação e no máximo 5 ou 6 opções, contra o excesso de escolha.',['vote']],
+ ['Reconhecer, diagnosticar e recuperar erros','Código de sala inválido explica o problema; “nenhum lugar sobrou” e “todos vetados” oferecem uma saída.',['home','placar']],
+ ['Ajuda e documentação','Botão “?” explica a regra de votação no contexto em que ela importa.',['vote']]];
+document.getElementById('heur').innerHTML=H.map(([h,c,t],i)=>`<tr><td class="num">${i+1}</td><td><b>${h}</b></td><td>${c}</td><td>${t.map(tbtn).join(' ')}</td></tr>`).join('');
+const RF=[
+ ['RF01','Criar sala com código, QR code e link de convite','Must',['sala']],
+ ['RF02','Entrar em uma sala existente pelo código','Must',['home']],
+ ['RF03','Registrar restrições alimentares individuais e privadas','Must',['pref']],
+ ['RF04','Registrar orçamento individual','Must',['pref']],
+ ['RF05','Indicar vontades por tags e sugerir um lugar','Should',['pref']],
+ ['RF06','Filtrar lugares compatíveis com todos e mostrar quantos sobraram','Must',['pref','wait']],
+ ['RF07','Votação secreta em 3 níveis (sim, tanto faz, não com veto)','Must',['vote']],
+ ['RF08','Desfazer o último voto','Should',['vote']],
+ ['RF09','Calcular placar, aplicar vetos e detectar empate','Must',['placar']],
+ ['RF10','Desempatar por roleta com chance igual','Must',['roleta']],
+ ['RF11','Modo Mesa: decidir com um celular, por veto, sem cadastro','Should',['mesa','mveto']],
+ ['RF12','Salvar grupo fixo para reutilizar','Could',['sala','home']],
+ ['RF13','Abrir rota ou delivery do lugar vencedor (simulado)','Could',['win']]];
+const pc={Must:'r',Should:'y',Could:''};
+document.getElementById('rf').innerHTML=RF.map(([id,d,p,t])=>`<tr><td class="num">${id}</td><td>${d}</td><td><span class="pill ${pc[p]}">${p}</span></td><td>${t.map(tbtn).join(' ')}</td></tr>`).join('');
+const RNF=[
+ ['RNF01 · Usabilidade','Um grupo de 4 pessoas decide em até 2 minutos (meta a validar no teste).'],
+ ['RNF02 · Acessibilidade','WCAG 2.2 AA: contraste de 4,5:1 ou mais, alvos de 44 px, significado nunca só pela cor, foco visível no teclado.'],
+ ['RNF03 · Privacidade','Votos, restrições e orçamento de uma pessoa nunca aparecem para as outras.'],
+ ['RNF04 · Portabilidade','Web mobile-first, funciona em qualquer navegador, sem instalação.'],
+ ['RNF05 · Desempenho','Resposta ao toque imediata; página sem bibliotecas externas.'],
+ ['RNF06 · Linguagem','Português coloquial, sem jargão; mensagens de erro dizem o que fazer.']];
+document.getElementById('rnf').innerHTML=RNF.map(([t,d])=>`<div class="card"><h3 style="font-size:19px">${t}</h3><p style="margin-bottom:0">${d}</p></div>`).join('');
+const HU=[
+ ['HU01 · Rafa','Como pessoa vegetariana e com pouco dinheiro, quero informar minhas restrições e meu limite de gasto sem que o grupo veja, para não ter que me justificar.',['<b>Dado</b> que marquei “vegetariano” e “até R$ 20”, <b>quando</b> a votação começar, <b>então</b> só aparecem lugares vegetarianos de até R$ 20.','<b>Dado</b> que estou na sala, <b>quando</b> outra pessoa ver o placar, <b>então</b> ela não vê minhas restrições nem meus votos.']],
+ ['HU02 · João','Como pessoa indecisa, quero votar “tanto faz” e vetar só o que não quero, para participar sem precisar ter opinião sobre tudo.',['<b>Dado</b> um lugar na votação, <b>quando</b> toco “Tanto faz”, <b>então</b> ele ganha 1 ponto e eu passo para o próximo.','<b>Dado</b> que votei errado, <b>quando</b> toco “Desfazer último voto”, <b>então</b> volto ao lugar anterior e o voto é apagado.']],
+ ['HU03 · Mari','Como organizadora, quero criar a sala e convidar todos em segundos, para não perdermos o intervalo.',['<b>Dado</b> que toquei “Criar sala”, <b>então</b> vejo código, QR code e a opção de copiar o link.','<b>Dado</b> um código inválido, <b>quando</b> alguém tenta entrar, <b>então</b> vê uma mensagem que explica o erro e como corrigir.']],
+ ['HU04 · Grupo','Como grupo, queremos um desempate imparcial, para que ninguém se sinta passado para trás.',['<b>Dado</b> que dois ou mais lugares empataram sem veto, <b>quando</b> o placar abre, <b>então</b> o app leva à roleta só com os empatados.','<b>Dado</b> que todos os lugares foram vetados, <b>então</b> o app oferece uma nova rodada de votação.']]];
+document.getElementById('hu').innerHTML=HU.map(([t,s,c])=>`<details><summary>${t}: ${s.split(',')[0]}…</summary><p>${s}</p><ul>${c.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('');
+const fl=(ks)=>ks.map((k,i)=>(k.startsWith('?')?`<span class="node dec">${k.slice(1)}</span>`:`<button class="node" data-t="${k}">${NOME[k]}</button>`)+(i<ks.length-1?'<span class="arrow" aria-hidden="true">→</span>':'')).join('');
+document.getElementById('flow1').innerHTML=fl(['home','sala','pref','wait','vote','placar','?empate?','roleta','win']);
+document.getElementById('flow2').innerHTML=fl(['home','mesa','mveto','?próxima pessoa','roleta','win']);
+const PAL=[
+ ['Tomate','#D63A25','#fff','Ação principal, marca','4,68:1 com branco'],
+ ['Tomate escuro','#B42E1C','#fff','Hover e voto “Não”','6,27:1 com branco'],
+ ['Açafrão','#FFC23D','#2B1A12','Destaque, fundos de marca','10,35:1 com carvão'],
+ ['Manjericão','#1E7F47','#fff','Voto “Sim”, confirmação, vegetariano','5,02:1 com branco'],
+ ['Carvão','#2B1A12','#fff','Texto principal','15,81:1 sobre farinha'],
+ ['Canela','#6B5546','#fff','Texto secundário','6,61:1 sobre farinha'],
+ ['Neutro','#6F6259','#fff','Voto “Tanto faz”','5,89:1 com branco'],
+ ['Farinha','#FFF8EE','#2B1A12','Fundo das telas','base']];
+for(const t of document.querySelectorAll('table.stack')){const hs=[...t.querySelectorAll('th')].map(h=>h.textContent);for(const r of t.querySelectorAll('tbody tr'))[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||'')}
+document.getElementById('pal').innerHTML=PAL.map(([n,h,f,u,c])=>`<div class="sw"><div class="c" style="background:${h};color:${f}">${h}</div><div class="t"><b>${n}</b><br>${u}<br><span class="muted">Contraste ${c}</span></div></div>`).join('');
+}
+</script>
+</body>
+</html>
