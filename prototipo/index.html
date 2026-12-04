@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onde Comer? · Protótipo navegável</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+ --tomate:#D63A25;--tomate-esc:#B42E1C;--acafrao:#FFC23D;--manjericao:#1E7F47;--carvao:#2B1A12;--farinha:#FFF8EE;--canela:#6B5546;--neutro:#6F6259;
+ --card:#fff;--soft:#FFF1DE;--linha:#EADBC8;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--acafrao);color:var(--carvao);font:16px/1.5 Nunito,system-ui,sans-serif;display:grid;place-items:center}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.app{width:100%;height:100%;background:var(--card);display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:520px){body{padding:20px}.app{width:390px;height:min(820px,calc(100svh - 40px));border-radius:42px;border:12px solid #15100c;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}}
+.bar{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:800 12px Nunito;flex:none}
+.top{display:flex;align-items:center;gap:8px;padding:4px 14px 10px;flex:none;min-height:56px}
+.top h2{font-size:23px;flex:1}
+.ic{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--carvao);font:800 18px Nunito;cursor:pointer;display:grid;place-items:center;flex:none}
+.body{flex:1;overflow-y:auto;padding:2px 18px 18px}
+.foot{padding:10px 18px 20px;flex:none;display:grid;gap:8px;border-top:1px solid var(--linha)}
+.btn{font:800 16px Nunito,sans-serif;border:0;border-radius:16px;min-height:52px;padding:0 18px;cursor:pointer;background:var(--tomate);color:#fff;width:100%}
+.btn:hover{background:var(--tomate-esc)}
+.btn.sec{background:var(--soft);color:var(--carvao)}
+.btn.ghost{background:transparent;border:2px solid var(--linha);color:var(--carvao)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid #1565c0;outline-offset:2px}
+.lbl{font-weight:800;font-size:14px;margin:16px 0 8px}
+.sub{color:var(--canela);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:700 14px Nunito,sans-serif;border:2px solid var(--linha);background:var(--card);color:var(--carvao);border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer}
+.chip.on{background:var(--carvao);color:#fff;border-color:var(--carvao)}
+.tag{display:inline-block;font:700 13px Nunito;background:var(--soft);border-radius:999px;padding:3px 10px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--soft);border-radius:14px;margin-bottom:8px}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--tomate);flex:none}
+.row label{flex:1;font-weight:700;cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 15px Nunito;flex:none}
+.avs{display:flex;gap:10px;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:var(--tomate);height:32px}
+input[type=text]{font:16px Nunito;width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--linha);background:var(--card);color:var(--carvao)}
+.hero{background:var(--tomate);color:#fff;border-radius:24px;padding:22px;margin-bottom:6px;position:relative;overflow:hidden}
+.hero h3{font-size:32px}
+.hero svg{position:absolute;right:-18px;bottom:-22px;width:120px;opacity:.95}
+.code{font:800 28px "Baloo 2";letter-spacing:.08em}
+.qr{width:116px;height:116px;background:#fff;border-radius:12px;padding:8px;border:2px solid var(--linha);flex:none}
+.card{background:var(--soft);border-radius:24px;padding:16px;text-align:center}
+.dish{height:140px;border-radius:18px;margin-bottom:12px;display:grid;place-items:center}
+.dish svg{width:96px;height:96px}
+.vbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.vbtns button{border:0;border-radius:18px;min-height:78px;font:800 15px Nunito;cursor:pointer;display:grid;place-items:center;gap:0;color:#fff;padding:6px}
+.vbtns b{font-size:26px;line-height:1}
+.prog{height:8px;background:var(--linha);border-radius:9px;overflow:hidden;margin-bottom:8px}
+.prog i{display:block;height:100%;background:var(--tomate);transition:width .3s}
+.score{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.4em;gap:10px;align-items:center;margin-bottom:10px;font-weight:700}
+.score .b{height:22px;background:var(--linha);border-radius:6px;overflow:hidden}.score .b i{display:block;height:100%;background:var(--neutro)}
+.score.lead .b i{background:var(--manjericao)}
+.score.out{color:var(--canela)}.score.out span:first-child{text-decoration:line-through}
+.score span:last-child{text-align:right}
+.wheel{width:250px;height:250px;margin:8px auto;position:relative}
+.wheel svg{width:100%;height:100%;transition:transform 3.2s cubic-bezier(.17,.67,.2,1)}
+.pin{position:absolute;left:50%;top:-8px;transform:translateX(-50%);border:14px solid transparent;border-top:24px solid var(--carvao);z-index:2}
+.win{text-align:center;padding-top:6px}
+.win .big{font:800 38px "Baloo 2";margin:6px 0 0}
+.toast{position:absolute;left:16px;right:16px;bottom:100px;background:var(--carvao);color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:none}
+.opt{display:flex;align-items:center;gap:10px;padding:13px 14px;border:2px solid var(--linha);border-radius:14px;margin-bottom:8px;font:800 16px Nunito;cursor:pointer;background:var(--card);color:var(--carvao);width:100%;text-align:left}
+.opt.x{text-decoration:line-through;color:var(--canela);cursor:default;background:var(--soft)}
+.opt small{margin-left:auto;color:var(--canela);font-weight:700}
+.pass{background:var(--manjericao);color:#fff;border-radius:24px;padding:24px;text-align:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(27,19,14,.45);display:flex;align-items:flex-end;z-index:8}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;padding:22px 18px 22px;width:100%;display:grid;gap:10px}
+.sheet h3{font-size:24px}
+.ok{color:var(--manjericao);font-weight:800}.wait{color:var(--canela);font-weight:700}
+.empty{text-align:center;padding:24px 8px}
+.empty svg{width:90px}
+.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--canela);margin-top:10px}
+.back-doc{position:fixed;left:16px;top:14px;font:800 14px Nunito;color:var(--carvao);background:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;display:none}
+@media(min-width:900px){.back-doc{display:block}}
+.embedded .back-doc{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="back-doc" href="../">← Documentação do projeto</a>
+<main class="app" id="app" aria-live="polite"></main>
+<script>
+{
+/* ---------- Dados simulados (protótipo) ---------- */
+const P=[{n:'Mari',c:'#D63A25'},{n:'João',c:'#C25E00'},{n:'Bete',c:'#1565C0'},{n:'Rafa',c:'#1E7F47'}];
+const R=[
+ {id:'pz',n:'Pizzaria Bella',p:24,km:'350 m',veg:1,lac:0,t:['massa','lanche'],c:'#FFC23D',i:'pizza',o:[2,2,1]},
+ {id:'ct',n:'Cantina da Praça',p:22,km:'500 m',veg:1,lac:1,t:['massa','marmita'],c:'#F7B9A8',i:'massa',o:[2,1,2]},
+ {id:'sv',n:'Sabor Verde',p:19,km:'200 m',veg:1,lac:1,t:['marmita','pf'],c:'#BFE3C9',i:'salada',o:[1,1,1]},
+ {id:'lp',n:'Lanchonete Ponto',p:18,km:'150 m',veg:0,lac:0,t:['lanche'],c:'#F3D3A8',i:'burger',o:[2,0,1]},
+ {id:'jp',n:'Japa Express',p:35,km:'900 m',veg:1,lac:1,t:['japonês'],c:'#F2C6C0',i:'sushi',o:[1,2,1]},
+ {id:'pf',n:'PF da Dona Lu',p:16,km:'300 m',veg:0,lac:1,t:['pf','marmita'],c:'#E8D5B5',i:'prato',o:[1,1,0]}];
+const ICON={
+ pizza:'<path d="M48 10 86 82Q48 96 10 82Z" fill="#F4A93B"/><path d="M48 10 86 82Q48 96 10 82Z" fill="none" stroke="#B8651B" stroke-width="5"/><circle cx="46" cy="50" r="7" fill="#D63A25"/><circle cx="34" cy="72" r="7" fill="#D63A25"/><circle cx="60" cy="72" r="6" fill="#D63A25"/><circle cx="52" cy="34" r="4" fill="#1E7F47"/>',
+ massa:'<ellipse cx="48" cy="62" rx="40" ry="18" fill="#fff" stroke="#B42E1C" stroke-width="4"/><path d="M22 58q8-18 16 0t16 0 16 0" fill="none" stroke="#F4A93B" stroke-width="6" stroke-linecap="round"/><circle cx="48" cy="46" r="8" fill="#D63A25"/><path d="M60 14 68 52" stroke="#6B5546" stroke-width="4" stroke-linecap="round"/>',
+ salada:'<path d="M10 50h76q-4 34-38 34T10 50Z" fill="#fff" stroke="#1E7F47" stroke-width="4"/><circle cx="32" cy="44" r="12" fill="#4CC07E"/><circle cx="52" cy="40" r="13" fill="#1E7F47"/><circle cx="68" cy="46" r="9" fill="#D63A25"/>',
+ burger:'<path d="M14 46q0-30 34-30t34 30Z" fill="#E7A14A"/><rect x="12" y="50" width="72" height="10" rx="5" fill="#6B3B1E"/><path d="M12 62h72l-6 8H18Z" fill="#4CC07E"/><path d="M14 72h68q0 12-12 12H26q-12 0-12-12Z" fill="#E7A14A"/>',
+ sushi:'<rect x="14" y="40" width="30" height="34" rx="8" fill="#fff" stroke="#2B1A12" stroke-width="4"/><rect x="14" y="40" width="30" height="12" rx="6" fill="#FF7A5C"/><rect x="52" y="40" width="30" height="34" rx="8" fill="#fff" stroke="#2B1A12" stroke-width="4"/><rect x="52" y="40" width="30" height="12" rx="6" fill="#FF7A5C"/><path d="M20 22 80 30" stroke="#6B5546" stroke-width="4" stroke-linecap="round"/>',
+ prato:'<circle cx="48" cy="54" r="36" fill="#fff" stroke="#6B5546" stroke-width="4"/><path d="M48 54V24a30 30 0 0 1 28 24Z" fill="#fff6d6" stroke="#E3C98A" stroke-width="3"/><circle cx="34" cy="62" r="13" fill="#6B3B1E"/><path d="M50 62h24v14H50Z" fill="#4CC07E"/>'};
+const icon=(k,s=96)=>`<svg viewBox="0 0 96 96" width="${s}" height="${s}" aria-hidden="true">${ICON[k]}</svg>`;
+const NOMES={M:'Mari',J:'João',B:'Bete',R:'Rafa'},CORES={M:'#D63A25',J:'#C25E00',B:'#1565C0',R:'#1E7F47'};
+const init=()=>({scr:'home',sala:'temp',f:{lug:1,rest:1,val:1},veg:1,lac:0,bud:25,tags:['massa','marmita'],sugs:[],ready:0,i:0,v:{},hist:[],tie:[],win:null,spun:0,mesa:['M','J','B','R'],mn:5,turn:0,vet:[],sheet:null});
+let S=init();
+const app=document.getElementById('app');
+if(window.self!==window.top)document.body.classList.add('embedded');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const av=(p,s=40)=>`<div class="av" style="background:${p.c};width:${s}px;height:${s}px" aria-hidden="true">${p.n[0]}</div>`;
+const opts=()=>R.filter(r=>(!S.veg||r.veg)&&(!S.lac||r.lac)&&r.p<=S.bud);
+function score(){return opts().map(r=>{const all=[S.v[r.id]??1,...r.o];return{...r,s:all.reduce((a,b)=>a+b,0),out:all.includes(0)}})}
+const head=(t,back,help)=>`<div class="bar" aria-hidden="true"><span>12:04</span><span>5G ▮▮▮</span></div><header class="top">${back?`<button class="ic" data-back="${back}" aria-label="Voltar">←</button>`:''}<h2>${t}</h2>${help?`<button class="ic" data-help aria-label="Como funciona a votação">?</button>`:''}</header>`;
+function qr(){let r='';const fin=(x,y)=>{const a=x%9,b=y%9;return a==0||a==6||b==0||b==6||(a>=2&&a<=4&&b>=2&&b<=4)};for(let y=0;y<21;y++)for(let x=0;x<21;x++){let on;if((x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13))on=fin(x<7?x:x-14,y<7?y:y-14);else if(x==7||y==7||x==13||y==13)on=0;else on=(x*31+y*17+x*y*7)%7<3;if(on)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`}return`<svg class="qr" viewBox="0 0 21 21" fill="#15100c" role="img" aria-label="QR code para entrar na sala">${r}</svg>`}
+const V={
+home:()=>head('')+`<div class="body"><div class="hero"><h3>Onde Comer?</h3><p style="margin:.4em 0 0;max-width:15em">Decidam juntos em menos de 2 minutos, sem discussão no grupo.</p>${icon('pizza',120)}</div>
+ <div class="lbl">Seus grupos</div>
+ <button class="row" style="width:100%;border:0;text-align:left;cursor:pointer;font:inherit;color:inherit" data-go="sala"><div class="avs" style="gap:0">${P.map(p=>`<div style="margin-right:-8px">${av(p,30)}</div>`).join('')}</div><span style="flex:1;margin-left:12px"><b>Turma do intervalo</b><br><span class="sub">Última decisão: Cantina da Praça</span></span><span aria-hidden="true">›</span></button>
+ <div class="lbl"><label for="cod">Entrar numa sala</label></div><div style="display:flex;gap:8px"><input type="text" id="cod" placeholder="Código, ex: A0000" autocomplete="off" maxlength="5"><button class="chip" data-join>Entrar</button></div>
+ <p class="sub" id="coderr" role="alert"></p></div>
+ <div class="foot"><button class="btn" data-go="sala">Criar sala</button><button class="btn sec" data-go="mesa">Modo Mesa · um celular só</button></div>`,
+sala:()=>head('Nova sala','home')+`<div class="body"><div class="chips" role="radiogroup" aria-label="Tipo de sala">${[['temp','Temporária'],['fixa','Grupo fixo']].map(([k,t])=>`<button class="chip ${S.sala==k?'on':''}" role="radio" aria-checked="${S.sala==k}" data-sala="${k}">${t}</button>`).join('')}</div>
+ <p class="sub">${S.sala=='temp'?'A sala some depois da decisão.':'O grupo fica salvo para a próxima vez.'}</p>
+ <div style="display:flex;gap:16px;align-items:center;margin:12px 0">${qr()}<div><div class="sub">Código da sala</div><div class="code">A0000</div><button class="chip" data-toast="Link da sala copiado">Copiar link</button></div></div>
+ <div class="lbl">Regras da sala</div>${[['lug','Sugerir lugares próximos'],['rest','Restrições eliminam opções'],['val','Respeitar o orçamento de todos']].map(([k,t])=>`<div class="row"><input type="checkbox" id="f${k}" data-f="${k}" ${S.f[k]?'checked':''}><label for="f${k}">${t}</label></div>`).join('')}
+ <div class="lbl">Na sala (${P.length})</div><div class="avs">${P.map(p=>`<div style="text-align:center">${av(p)}<div class="sub">${p.n}</div></div>`).join('')}</div></div>
+ <div class="foot"><button class="btn" data-go="pref">Começar</button></div>`,
+pref:()=>{const n=opts().length;return head('Antes de votar','sala')+`<div class="body"><p class="sub" style="margin-top:0">🔒 Só você vê estas respostas. O app usa tudo para filtrar os lugares do grupo.</p>
+ <div class="lbl">Restrições</div>${[['veg','Vegetariano'],['lac','Sem lactose']].map(([k,t])=>`<div class="row"><input type="checkbox" id="r${k}" data-r="${k}" ${S[k]?'checked':''}><label for="r${k}">${t}</label></div>`).join('')}
+ <div class="lbl"><label for="bud">Posso gastar até <span id="bv">R$ ${S.bud}</span></label></div><input type="range" min="15" max="45" step="1" value="${S.bud}" id="bud">
+ <div class="lbl">Estou a fim de</div><div class="chips">${['lanche','marmita','massa','pf','japonês'].map(t=>`<button class="chip ${S.tags.includes(t)?'on':''}" aria-pressed="${S.tags.includes(t)}" data-tag="${t}">${t}</button>`).join('')}</div>
+ <div class="lbl"><label for="sug">Sugerir um lugar</label></div><div style="display:flex;gap:8px"><input type="text" id="sug" placeholder="Nome do lugar" maxlength="40"><button class="chip" data-addsug aria-label="Adicionar sugestão">+</button></div>
+ ${S.sugs.length?`<p class="sub">Suas sugestões: ${S.sugs.map(esc).join(', ')}</p>`:''}
+ <p id="cnt" class="${n?'ok':'sub'}" style="margin-top:14px">${n?`✓ ${n} ${n==1?'lugar combina':'lugares combinam'} com você`:'Nenhum lugar combina. Aumente o valor ou tire uma restrição.'}</p></div>
+ <div class="foot"><button class="btn" data-go="wait" ${n?'':'disabled'}>Estou pronto</button></div>`},
+wait:()=>{const r=S.ready;return head('Sala A0000','pref')+`<div class="body"><p class="sub" style="margin-top:0">Esperando todo mundo responder…</p>${P.map((p,i)=>{const ok=i==0||i<=r;return`<div class="row">${av(p)}<span style="flex:1;font-weight:700">${p.n}${i==0?' (você)':''}</span><span class="${ok?'ok':'wait'}">${ok?'✓ pronto':'respondendo…'}</span></div>`}).join('')}
+ ${r>=3?`<div class="card" style="margin-top:12px"><b>Todos prontos!</b><br>${opts().length} lugares entraram na votação.</div>`:''}</div>
+ <div class="foot"><button class="btn" data-go="vote" ${r>=3?'':'disabled'}>${r>=3?'Começar votação':'Aguardando '+(3-r)+' pessoa'+(3-r>1?'s':'')}</button></div>`},
+vote:()=>{const o=opts();if(!o.length)return head('Votação','pref')+`<div class="body empty"><h3>Nenhum lugar sobrou</h3><p>As restrições e o orçamento eliminaram todos os lugares.</p></div><div class="foot"><button class="btn" data-go="pref">Ajustar preferências</button></div>`;
+ const r=o[S.i];return head('Votação secreta','wait',1)+`<div class="body"><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${o.length}" aria-valuenow="${S.i}"><i style="width:${S.i/o.length*100}%"></i></div><p class="sub" style="margin:0 0 10px">Lugar ${S.i+1} de ${o.length} · ninguém vê seu voto</p>
+ <div class="card"><div class="dish" style="background:${r.c}">${icon(r.i)}</div><h3 style="font-size:27px">${r.n}</h3>
+ <p class="sub" style="margin:4px 0 8px">R$ ${r.p} por pessoa · ${r.km}</p><div class="chips" style="justify-content:center">${r.veg?'<span class="tag">vegetariano</span>':''}${r.lac?'<span class="tag">sem lactose</span>':''}${r.t.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+ <div class="vbtns"><button style="background:var(--tomate-esc)" data-vote="0"><b aria-hidden="true">✕</b>Não</button><button style="background:var(--neutro)" data-vote="1"><b aria-hidden="true">~</b>Tanto faz</button><button style="background:var(--manjericao)" data-vote="2"><b aria-hidden="true">✓</b>Sim</button></div>
+ <div class="legend"><span>Sim = 2 pts</span><span>Tanto faz = 1 pt</span><span>Não = veta</span></div></div>
+ ${S.hist.length?`<button class="btn ghost" style="margin-top:12px;min-height:44px" data-undo>↶ Desfazer último voto</button>`:''}</div>`},
+placar:()=>{const s=score(),ok=s.filter(x=>!x.out),mx=Math.max(0,...ok.map(x=>x.s)),best=ok.filter(x=>x.s==mx);S.tie=best;const tie=best.length>1;
+ return head('Placar','',1)+`<div class="body">${s.sort((a,b)=>(a.out-b.out)||b.s-a.s).map(x=>`<div class="score ${x.out?'out':x.s==mx?'lead':''}"><span>${x.n.split(' ')[0]}</span><div class="b"><i style="width:${x.out?0:x.s/8*100}%"></i></div><span>${x.out?'vetado':x.s}</span></div>`).join('')}
+ <p class="sub">Vetado = alguém votou “não”. O voto continua secreto.</p>${!ok.length?'<div class="card"><h3>Todos foram vetados</h3><p>Cada lugar levou pelo menos um “não”. Bora votar de novo?</p></div>':tie?`<div class="card"><h3 style="color:var(--tomate)">Empate!</h3><p style="margin:.3em 0 0">${best.map(b=>esc(b.n)).join(' e ')} com ${mx} pontos. A roleta decide, sem discussão.</p></div>`:`<div class="card"><h3 style="color:var(--manjericao)">${esc(best[0].n)} venceu!</h3></div>`}</div>
+ <div class="foot">${!ok.length?'<button class="btn" data-revote>Votar de novo</button>':tie?'<button class="btn" data-go="roleta">Ir para a roleta</button>':`<button class="btn" data-winner="${best[0].id}">Ver resultado</button>`}</div>`},
+roleta:()=>head('Roleta de desempate','')+`<div class="body" style="text-align:center"><p class="sub" style="margin-top:0">Entre: ${S.tie.map(t=>esc(t.n)).join(' · ')}</p><div class="wheel"><div class="pin" aria-hidden="true"></div>${wheel(S.tie)}</div><p id="rres" role="status" style="font:800 22px 'Baloo 2';min-height:1.5em"></p></div>
+ <div class="foot"><button class="btn" id="spin">Girar a roleta</button></div>`,
+win:()=>{const w=S.win;return head('Decidido!','')+`<div class="body win"><div class="dish" style="background:${w.c};height:130px">${icon(w.i,90)}</div><div class="sub">O grupo vai para</div><div class="big">${esc(w.n)}</div><p style="margin:4px 0 14px">R$ ${w.p} por pessoa · ${w.km} a pé</p>
+ <div class="avs" style="justify-content:center">${P.map(p=>av(p,36)).join('')}</div><p style="font:800 22px 'Baloo 2';margin:8px 0 0">bora!</p></div>
+ <div class="foot"><button class="btn" data-toast="Rota aberta no mapa (simulado)">Como chegar</button><button class="btn sec" data-toast="Abrindo o app de delivery (simulado)">Pedir delivery</button><button class="btn ghost" data-reset>${S.sala=='fixa'?'Voltar ao início':'Salvar grupo e voltar ao início'}</button></div>`},
+mesa:()=>head('Modo Mesa','home')+`<div class="body"><p class="sub" style="margin-top:0">Sem link e sem cadastro: o celular passa de mão em mão e cada um corta o que NÃO quer.</p><div class="lbl">Quem vai comer?</div>
+ <div class="chips">${Object.keys(NOMES).map(k=>{const on=S.mesa.includes(k);return`<button class="chip ${on?'on':''}" aria-pressed="${on}" data-mp="${k}" style="${on?`background:${CORES[k]};border-color:${CORES[k]}`:''}">${NOMES[k]}</button>`}).join('')}</div>
+ <div class="lbl">Quantas opções?</div><div class="chips">${[5,6].map(n=>`<button class="chip ${S.mn==n?'on':''}" aria-pressed="${S.mn==n}" data-mn="${n}">${n} opções</button>`).join('')}</div>
+ ${S.mesa.length<2?'<p class="sub" role="alert">Escolha pelo menos 2 pessoas.</p>':''}</div><div class="foot"><button class="btn" data-mstart ${S.mesa.length<2?'disabled':''}>Começar</button></div>`,
+mveto:()=>{const who=NOMES[S.mesa[S.turn]],o=R.slice(0,S.mn),left=o.filter(r=>!S.vet.includes(r.id)).length;
+ return head('Vez de '+who,'mesa')+`<div class="body"><div class="pass" style="padding:14px;margin-bottom:12px;text-align:left"><b>${who}</b>, toque no lugar que você NÃO quer.</div>
+ ${o.map(r=>{const x=S.vet.includes(r.id);return`<button class="opt ${x?'x':''}" data-veto="${r.id}" ${x||left<=1?'disabled':''}>${icon(r.i,28)} ${r.n}<small>${x?'cortado':'R$ '+r.p}</small></button>`}).join('')}</div>
+ <div class="foot"><button class="btn sec" data-veto="">Pular (tanto faz)</button></div>`},
+mpass:()=>{const who=NOMES[S.mesa[S.turn]];return head('','')+`<div class="body" style="display:grid;place-items:center"><div class="pass"><svg viewBox="0 0 96 60" width="110" aria-hidden="true"><rect x="8" y="6" width="28" height="48" rx="6" fill="#fff"/><path d="M46 30h36m-10-10 10 10-10 10" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><h3 style="font-size:30px;margin-top:8px">Passe para ${who}</h3><p>O que foi cortado antes continua visível, mas não quem cortou.</p></div></div><div class="foot"><button class="btn" data-go="mveto">Sou ${who}, continuar</button></div>`}
+};
+function wheel(l){const n=l.length,cols=['#D63A25','#FFC23D','#1E7F47','#1565C0','#C25E00','#6B5546'];let g='';l.forEach((x,i)=>{const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2,am=(a0+a1)/2,L=a1-a0>Math.PI?1:0,cx=100+58*Math.cos(am),cy=100+58*Math.sin(am);g+=`<path d="M100 100L${100+96*Math.cos(a0)} ${100+96*Math.sin(a0)}A96 96 0 ${L} 1 ${100+96*Math.cos(a1)} ${100+96*Math.sin(a1)}Z" fill="${cols[i%6]}"/><text x="${cx}" y="${cy}" fill="${i%6==1?'#2B1A12':'#fff'}" font-family="Nunito" font-weight="800" font-size="12" text-anchor="middle" dominant-baseline="middle" transform="rotate(${am*180/Math.PI+90} ${cx} ${cy})">${esc(x.n.split(' ').slice(0,2).join(' '))}</text>`});return`<svg viewBox="0 0 200 200" id="wh" role="img" aria-label="Roleta com ${n} opções">${g}<circle cx="100" cy="100" r="96" fill="none" stroke="#2B1A12" stroke-width="3"/><circle cx="100" cy="100" r="10" fill="#2B1A12"/></svg>`}
+const SHEETS={
+help:`<h3>Como funciona a votação</h3><p style="margin:0">Cada pessoa vota em segredo em cada lugar:</p><p style="margin:0"><b style="color:var(--manjericao)">✓ Sim</b> vale 2 pontos · <b>~ Tanto faz</b> vale 1 · <b style="color:var(--tomate-esc)">✕ Não</b> veta o lugar.</p><p style="margin:0">Vence quem somar mais pontos sem nenhum veto. Se empatar, a roleta sorteia entre os empatados.</p><button class="btn" data-close>Entendi</button>`,
+leave:`<h3>Sair da votação?</h3><p style="margin:0">Seus votos nesta rodada serão apagados e você volta para a sala.</p><button class="btn" data-confirm-leave>Sair mesmo assim</button><button class="btn sec" data-close>Continuar votando</button>`};
+let toastT,waitT;
+function toast(m){const t=app.querySelector('.toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function go(s){S.scr=s;S.sheet=null;if(s=='vote'){S.i=0;S.hist=[];S.v={}}if(s=='roleta')S.spun=0;
+ if(s=='wait'){S.ready=0;clearInterval(waitT);waitT=setInterval(()=>{if(S.scr!='wait'){clearInterval(waitT);return}S.ready++;render();if(S.ready>=3)clearInterval(waitT)},800)}
+ render();try{history.replaceState(null,'','#'+s)}catch(e){}}
+function render(){
+ app.innerHTML=V[S.scr]()+(S.sheet?`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-modal="true">${SHEETS[S.sheet]}</div></div>`:'')+'<div class="toast" role="status"></div>';
+ const b=app.querySelector('.body');if(b&&!S.keep)b.scrollTop=0;S.keep=0;
+ const bud=app.querySelector('#bud');if(bud)bud.oninput=e=>{S.bud=+e.target.value;S.keep=1;const y=app.querySelector('.body').scrollTop;render();app.querySelector('.body').scrollTop=y;app.querySelector('#bud').focus()};
+ const sp=app.querySelector('#spin');if(sp)sp.onclick=spin;
+ const f=app.querySelector('.sheet .btn');if(f)f.focus();
+}
+function spin(){const sp=app.querySelector('#spin');if(S.spun){go('win');return}S.spun=1;sp.disabled=true;const n=S.tie.length,k=Math.floor(Math.random()*n),seg=360/n,ang=360*5+(360-(k*seg+seg/2));app.querySelector('#wh').style.transform=`rotate(${ang}deg)`;
+ const done=()=>{S.win=S.tie[k];app.querySelector('#rres').textContent='Deu '+S.win.n+'!';sp.textContent='Ver resultado';sp.disabled=false};
+ matchMedia('(prefers-reduced-motion: reduce)').matches?done():setTimeout(done,3300)}
+function prep(k){/* permite abrir qualquer tela direto (links da documentação) */
+ if(['placar','roleta','win'].includes(k)){S.v={};opts().forEach(r=>S.v[r.id]=(r.id=='pz'||r.id=='ct')?2:1);V.placar()}
+ if(k=='roleta'&&S.tie.length<2)S.tie=R.filter(r=>r.id=='pz'||r.id=='ct');
+ if(k=='win')S.win=S.win||R[1];
+ if(k=='mveto'||k=='mpass'){S.turn=0;S.vet=[]}}
+app.addEventListener('click',e=>{
+ const c=e.target.closest('[data-close]');if(c&&(e.target===c||e.target.closest('button[data-close]'))){S.sheet=null;render();return}
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.go)go(d.go);
+ else if(d.back){if(S.scr=='vote'&&S.hist.length){S.sheet='leave';render()}else go(d.back)}
+ else if('help' in d){S.sheet='help';render()}
+ else if('confirmLeave' in d)go('wait');
+ else if(d.sala){S.sala=d.sala;render()}
+ else if(d.tag){S.tags=S.tags.includes(d.tag)?S.tags.filter(x=>x!=d.tag):[...S.tags,d.tag];render()}
+ else if(d.toast)toast(d.toast);
+ else if('join' in d){const v=app.querySelector('#cod').value.trim().toUpperCase();const er=app.querySelector('#coderr');if(!v)er.textContent='Digite o código que aparece na tela de quem criou a sala.';else if(v!='A0000')er.textContent='Não achamos a sala “'+v+'”. Confira o código (teste: A0000).';else go('pref')}
+ else if('addsug' in d){const inp=app.querySelector('#sug'),v=inp.value.trim();if(v){S.sugs.push(v);render();toast('“'+v+'” vai aparecer para o grupo')}else inp.focus()}
+ else if(d.vote!==undefined){const o=opts();S.hist.push(o[S.i].id);S.v[o[S.i].id]=+d.vote;if(S.i<o.length-1){S.i++;render()}else{S.scr='placar';render();try{history.replaceState(null,'','#placar')}catch(e){}}}
+ else if('undo' in d){const id=S.hist.pop();delete S.v[id];S.i=Math.max(0,S.i-1);render();toast('Voto desfeito')}
+ else if(d.winner){S.win=R.find(r=>r.id==d.winner);go('win')}
+ else if('revote' in d)go('vote');
+ else if('reset' in d){const fixa=S.sala;S=init();go('home');toast(fixa=='fixa'?'Até a próxima!':'Grupo salvo em “Seus grupos”')}
+ else if(d.mp){S.mesa=S.mesa.includes(d.mp)?S.mesa.filter(x=>x!=d.mp):[...S.mesa,d.mp].sort((a,b)=>'MJBR'.indexOf(a)-'MJBR'.indexOf(b));render()}
+ else if(d.mn){S.mn=+d.mn;render()}
+ else if('mstart' in d){S.turn=0;S.vet=[];go('mveto')}
+ else if(d.veto!==undefined){if(d.veto)S.vet.push(d.veto);S.turn++;if(S.turn<S.mesa.length)go('mpass');else{S.tie=R.slice(0,S.mn).filter(r=>!S.vet.includes(r.id));if(S.tie.length==1){S.win=S.tie[0];go('win')}else go('roleta')}}
+});
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset.f){S.f[t.dataset.f]=t.checked?1:0}if(t.dataset.r){S[t.dataset.r]=t.checked?1:0;S.keep=1;const y=app.querySelector('.body').scrollTop;render();app.querySelector('.body').scrollTop=y}});
+app.addEventListener('keydown',e=>{if(e.key=='Escape'&&S.sheet){S.sheet=null;render()}if(e.key=='Enter'&&e.target.id=='sug')app.querySelector('[data-addsug]').click();if(e.key=='Enter'&&e.target.id=='cod')app.querySelector('[data-join]').click()});
+function fromHash(){const k=location.hash.slice(1);if(V[k]&&k!==S.scr){prep(k);go(k)}}
+window.addEventListener('hashchange',fromHash);
+const k0=location.hash.slice(1);if(V[k0]){prep(k0);go(k0)}else render();
+}
+</script>
+</body>
+</html>
