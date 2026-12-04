@@ -57,6 +57,9 @@ input[type=text]{font:16px Nunito;width:100%;padding:12px 14px;border-radius:12p
 .hero svg{position:absolute;right:-18px;bottom:-22px;width:120px}
 .code{font:800 28px "Baloo 2";letter-spacing:.08em}
 .qr{width:116px;height:116px;background:#fff;border-radius:12px;padding:8px;border:2px solid var(--linha);flex:none}
+.invite{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:18px;padding:12px}
+.invite .qr{width:96px;height:96px;padding:6px}
+.invite .code{font-size:24px}
 .card{background:var(--soft);border-radius:24px;padding:16px;text-align:center}
 .dish{height:136px;border-radius:18px;margin-bottom:12px;display:grid;place-items:center}
 .vbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
@@ -65,7 +68,7 @@ input[type=text]{font:16px Nunito;width:100%;padding:12px 14px;border-radius:12p
 .prog{height:8px;background:var(--linha);border-radius:9px;overflow:hidden;margin-bottom:8px}
 .prog i{display:block;height:100%;background:var(--tomate);transition:width .3s}
 .score{display:grid;grid-template-columns:8em minmax(0,1fr) 3.6em;gap:10px;align-items:center;margin-bottom:10px;font-weight:700}
-.score span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score span:first-child{line-height:1.2}
 .score .b{height:22px;background:var(--linha);border-radius:6px;overflow:hidden}.score .b i{display:block;height:100%;background:var(--neutro)}
 .score.lead .b i{background:var(--manjericao)}
 .score.out{color:var(--canela)}.score.out span:first-child{text-decoration:line-through}
@@ -128,10 +131,10 @@ const ICON={
 const icon=(k,s=96)=>`<svg viewBox="0 0 96 96" width="${s}" height="${s}" aria-hidden="true">${ICON[k]}</svg>`;
 const TAGS=['lanche','marmita','massa','pf','japonês'];
 
-const init=()=>({scr:'home',from:null,groups:[{id:'g1',name:'Turma do intervalo',members:['Mari','João','Bete','Rafa'],last:'Cantina da Praça'}],gid:null,
+const init=()=>({scr:'home',from:null,groups:[{id:'g1',code:'G4827',name:'Turma do intervalo',members:['Mari','João','Bete','Rafa'],last:'Cantina da Praça'}],gid:null,
  room:['Mari'],roomGone:[],joinT:0,sala:'temp',f:{lug:1,rest:1,val:1},
  veg:0,lac:0,bud:30,tags:['massa'],sugs:[],sugErr:'',ready:0,i:0,v:{},hist:[],tie:[],win:null,spun:0,
- mesa:['Mari','João','Bete','Rafa'],mn:5,turn:0,vet:[],sheet:null,codeErr:'',addErr:'',ng:{name:'',members:['Mari'],err:'',nameErr:''}});
+ mesa:['Mari','João','Bete','Rafa'],mn:5,turn:0,vet:[],sheet:null,codeErr:'',addErr:'',ng:{name:'',members:['Mari'],err:'',nameErr:'',code:'G0000'}});
 let S=init();
 const app=document.getElementById('app');
 if(window.self!==window.top)document.body.classList.add('embedded');
@@ -167,31 +170,35 @@ function score(){const l=groupOpts();return l.map(r=>{const all=S.room.map(n=>vo
 
 /* ---------- Telas ---------- */
 const head=(t,back,help)=>`<div class="bar" aria-hidden="true"><span>12:04</span><span>5G ▮▮▮</span></div><header class="top">${back?`<button class="ic" data-back="${back}" aria-label="Voltar">←</button>`:''}<h2>${t}</h2>${help?`<button class="ic" data-help aria-label="Como funciona a votação">?</button>`:''}</header>`;
-function qr(){let r='';const fin=(x,y)=>{const a=x%9,b=y%9;return a==0||a==6||b==0||b==6||(a>=2&&a<=4&&b>=2&&b<=4)};for(let y=0;y<21;y++)for(let x=0;x<21;x++){let on;if((x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13))on=fin(x<7?x:x-14,y<7?y:y-14);else if(x==7||y==7||x==13||y==13)on=0;else on=(x*31+y*17+x*y*7)%7<3;if(on)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`}return`<svg class="qr" viewBox="0 0 21 21" fill="#15100c" role="img" aria-label="QR code para entrar na sala">${r}</svg>`}
+function qr(code='A0000',cls='qr'){let h=0;for(const ch of code)h=(h*31+ch.charCodeAt(0))>>>0;let r='';const fin=(x,y)=>{const a=x%9,b=y%9;return a==0||a==6||b==0||b==6||(a>=2&&a<=4&&b>=2&&b<=4)};for(let y=0;y<21;y++)for(let x=0;x<21;x++){let on;if((x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13))on=fin(x<7?x:x-14,y<7?y:y-14);else if(x==7||y==7||x==13||y==13)on=0;else on=((x*31+y*17+x*y*7+h)>>>0)%7<3;if(on)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`}return`<svg class="${cls}" viewBox="0 0 21 21" fill="#15100c" role="img" aria-label="QR code do convite ${esc(code)}">${r}</svg>`}
+const invite=(code,label)=>`<div class="invite">${qr(code)}<div><div class="sub">${label}</div><div class="code">${esc(code)}</div><button class="chip" data-toast="Link de convite copiado">Copiar link</button></div></div>`;
+const newCode=()=>{let c;do{c='G'+String(1000+Math.floor(Math.random()*9000))}while(S.groups.some(g=>g.code===c));return c};
 const placeLine=r=>r.sug?'Sugerido por você · preço não informado':`R$ ${r.p} por pessoa · ${r.km}`;
 
 const V={
 home:()=>head('')+`<div class="body"><div class="hero"><h3>Onde Comer?</h3><p style="margin:.4em 0 0;max-width:15em">Decidam juntos em poucos minutos, sem discussão no grupo.</p><button class="chip" style="margin-top:12px;background:#fff;border-color:#fff;position:relative;z-index:1" data-sheet="how">Como funciona</button>${icon('pizza',120)}</div>
  <div style="display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px"><span class="lbl" style="margin:0">Seus grupos</span><button class="chip" data-newgroup>+ Novo grupo</button></div>
- ${S.groups.length?S.groups.map(g=>`<button class="row grp" data-group="${g.id}"><span class="stack-av">${g.members.slice(0,4).map(n=>av(n,30)).join('')}</span><span style="flex:1;margin-left:12px"><b>${esc(g.name)}</b><br><span class="sub">${g.members.length} pessoas${g.last?' · última: '+esc(g.last):''}</span></span><span aria-hidden="true">›</span></button>`).join('')
+ ${S.groups.length?S.groups.map(g=>`<button class="row grp" data-group="${g.id}"><span class="stack-av">${g.members.slice(0,4).map(n=>av(n,30)).join('')}</span><span style="flex:1;margin-left:12px"><b>${esc(g.name)}</b><br><span class="sub">${g.members.length} ${g.members.length==1?'pessoa':'pessoas'}${g.last?' · última: '+esc(g.last):''}</span></span><span aria-hidden="true">›</span></button>`).join('')
  :`<div class="empty"><b>Nenhum grupo salvo</b><p class="sub" style="margin:4px 0 0">Toque em “+ Novo grupo” para não precisar chamar todo mundo de novo a cada almoço.</p></div>`}
- <label class="lbl" for="cod">Entrar numa sala</label><div class="inrow"><input type="text" id="cod" placeholder="Código, ex: A0000" autocomplete="off" maxlength="5"><button class="chip" data-join>Entrar</button></div>
+ <label class="lbl" for="cod">Entrar com código</label><div class="inrow"><input type="text" id="cod" placeholder="Sala ou grupo, ex: A0000" autocomplete="off" maxlength="5"><button class="chip" data-join>Entrar</button></div>
  <p class="err" role="alert">${esc(S.codeErr)}</p></div>
  <div class="foot"><button class="btn" data-newroom>Criar sala</button><button class="btn sec" data-go="mesa">Modo Mesa · um celular só</button></div>`,
 
 novogrupo:()=>{const ng=S.ng,okName=ng.name.trim().length>0,okPpl=ng.members.length>=2;return head('Novo grupo','home')+`<div class="body">
  <label class="lbl" for="ngname" style="margin-top:4px">Nome do grupo</label><input type="text" id="ngname" placeholder="Ex.: Turma do estágio" maxlength="30" autocomplete="off" value="${esc(ng.name)}">
  <p class="err" role="alert">${esc(ng.nameErr)}</p>
+ <span class="lbl">Convidar</span>${invite(ng.code,'Mostre o QR ou mande o código')}
  <span class="lbl">Pessoas (${ng.members.length})</span>
  ${ng.members.map(n=>`<div class="row">${av(n)}<span class="name">${esc(n)}${n==='Mari'?' (você)':''}</span>${n==='Mari'?'':`<button class="x" data-ngremove="${esc(n)}" aria-label="Tirar ${esc(n)}">Remover</button>`}</div>`).join('')}
- <label class="lbl" for="ngadd">Adicionar pessoa</label><div class="inrow"><input type="text" id="ngadd" placeholder="Nome" maxlength="20" autocomplete="off"><button class="chip" data-ngadd>Adicionar</button></div>
+ <label class="lbl" for="ngadd">Ou adicione pelo nome</label><div class="inrow"><input type="text" id="ngadd" placeholder="Nome" maxlength="20" autocomplete="off"><button class="chip" data-ngadd>Adicionar</button></div>
  <p class="err" role="alert">${esc(ng.err)}</p>
- <div class="filt" style="display:flex;align-items:center;gap:10px"><span style="flex:1">Também dá para mandar um link: quem abrir entra no grupo.</span><button class="chip" data-toast="Link de convite copiado">Copiar link</button></div></div>
+ </div>
  <div class="foot"><button class="btn" data-creategroup ${okName&&okPpl?'':'disabled'}>Criar grupo</button><p class="hint" id="nghint" style="text-align:center;margin:0">${!okName?'Dê um nome ao grupo.':!okPpl?'Adicione pelo menos mais uma pessoa.':'Tudo certo!'}</p></div>`},
 grupo:()=>{const g=grp();if(!g)return V.home();return head(esc(g.name),'home')+`<div class="body">
+ <span class="lbl" style="margin-top:4px">Convidar para o grupo</span>${invite(g.code,'Código do grupo')}
  <span class="lbl">Pessoas (${g.members.length})</span>
  ${g.members.map(n=>`<div class="row">${av(n)}<span class="name">${esc(n)}${n==='Mari'?' (você)':''}</span>${n==='Mari'?'':`<button class="x" data-gremove="${esc(n)}" aria-label="Remover ${esc(n)} do grupo">Remover</button>`}</div>`).join('')}
- <label class="lbl" for="addp">Adicionar pessoa</label><div class="inrow"><input type="text" id="addp" placeholder="Nome" maxlength="20" autocomplete="off"><button class="chip" data-gadd>Adicionar</button></div>
+ <label class="lbl" for="addp">Ou adicione pelo nome</label><div class="inrow"><input type="text" id="addp" placeholder="Nome" maxlength="20" autocomplete="off"><button class="chip" data-gadd>Adicionar</button></div>
  <p class="err" role="alert">${esc(S.addErr)}</p>
  <button class="btn danger" style="margin-top:14px" data-sheet="delgroup">Excluir grupo</button></div>
  <div class="foot"><button class="btn" data-startgroup ${g.members.length<2?'disabled':''}>Nova decisão com este grupo</button>${g.members.length<2?'<p class="hint" style="text-align:center;margin:0">Adicione pelo menos mais uma pessoa.</p>':''}</div>`},
@@ -208,7 +215,7 @@ sala:()=>{const gone=S.roomGone;return head('Sala A0000',S.from==='grupo'?'grupo
  ${!S.f.lug?'<p class="hint">Sem lugares próximos, só entram na votação os lugares que alguém sugerir.</p>':''}</div>
  <div class="foot"><button class="btn" data-go="pref" ${S.room.length<2?'disabled':''}>${S.room.length<2?'Esperando mais gente':'Começar'}</button></div>`},
 
-pref:()=>{const n=myOpts().length;return head('Antes de votar','sala')+`<div class="body"><p class="sub" style="margin-top:0">🔒 Só você vê estas respostas. O app usa tudo para filtrar os lugares do grupo.</p>${S.from==='grupo'?'<p class="filt" style="margin-top:0">Suas respostas da última vez já estão preenchidas. Mude só o que precisar.</p>':''}
+pref:()=>{const n=myOpts().length;return head('Antes de votar',S.from==='codigo'?'home':'sala')+`<div class="body"><p class="sub" style="margin-top:0">🔒 Só você vê estas respostas. O app usa tudo para filtrar os lugares do grupo.</p>${S.from==='grupo'?'<p class="filt" style="margin-top:0">Suas respostas da última vez já estão preenchidas. Mude só o que precisar.</p>':''}
  <span class="lbl">Restrições</span>${[['veg','Vegetariano'],['lac','Sem lactose']].map(([k,t])=>`<div class="row"><input type="checkbox" id="r${k}" data-r="${k}" ${S[k]?'checked':''}><label for="r${k}">${t}</label></div>`).join('')}
  <label class="lbl" for="bud">Posso gastar até <span id="bv">R$ ${S.bud}</span></label><input type="range" min="15" max="45" step="1" value="${S.bud}" id="bud">
  <span class="lbl">Estou a fim de</span><div class="chips">${TAGS.map(t=>`<button class="chip ${S.tags.includes(t)?'on':''}" aria-pressed="${S.tags.includes(t)}" data-tag="${t}">${t}</button>`).join('')}</div>
@@ -260,7 +267,7 @@ mveto:()=>{const who=S.mesa[S.turn],o=R.slice(0,S.mn),left=o.filter(r=>!S.vet.in
 
 mpass:()=>{const who=S.mesa[S.turn];return head('','')+`<div class="body" style="display:grid;place-items:center"><div class="pass"><svg viewBox="0 0 96 60" width="110" aria-hidden="true"><rect x="8" y="6" width="28" height="48" rx="6" fill="#fff"/><path d="M46 30h36m-10-10 10 10-10 10" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><h3 style="font-size:30px;margin-top:8px">Passe para ${esc(who)}</h3><p>Os lugares cortados continuam riscados, mas ninguém vê quem cortou.</p></div></div><div class="foot"><button class="btn" data-go="mveto">Sou ${esc(who)}, continuar</button></div>`}
 };
-function wheel(l){const n=l.length,cols=['#D63A25','#FFC23D','#1E7F47','#1565C0','#C25E00','#6B5546'];let g='';l.forEach((x,i)=>{const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2,am=(a0+a1)/2,L=a1-a0>Math.PI?1:0,cx=100+58*Math.cos(am),cy=100+58*Math.sin(am);let lab=x.n.split(' ').slice(0,2).join(' ');if(lab.length>14)lab=lab.slice(0,13)+'…';g+=`<path d="M100 100L${100+96*Math.cos(a0)} ${100+96*Math.sin(a0)}A96 96 0 ${L} 1 ${100+96*Math.cos(a1)} ${100+96*Math.sin(a1)}Z" fill="${cols[i%6]}"/><text x="${cx}" y="${cy}" fill="${i%6==1?'#2B1A12':'#fff'}" font-family="Nunito" font-weight="800" font-size="12" text-anchor="middle" dominant-baseline="middle" transform="rotate(${am*180/Math.PI+90} ${cx} ${cy})">${esc(lab)}</text>`});return`<svg viewBox="0 0 200 200" id="wh" role="img" aria-label="Roleta com ${n} opções">${g}<circle cx="100" cy="100" r="96" fill="none" stroke="#2B1A12" stroke-width="3"/><circle cx="100" cy="100" r="10" fill="#2B1A12"/></svg>`}
+function wheel(l){const n=l.length,cols=['#D63A25','#FFC23D','#1E7F47','#1565C0','#C25E00','#6B5546'];let g='';l.forEach((x,i)=>{const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2,am=(a0+a1)/2,L=a1-a0>Math.PI?1:0,cx=100+58*Math.cos(am),cy=100+58*Math.sin(am);let lab=x.n.length<=16?x.n:x.n.split(' ').slice(0,2).join(' ');if(lab.length>16)lab=lab.slice(0,15)+'…';g+=`<path d="M100 100L${100+96*Math.cos(a0)} ${100+96*Math.sin(a0)}A96 96 0 ${L} 1 ${100+96*Math.cos(a1)} ${100+96*Math.sin(a1)}Z" fill="${cols[i%6]}"/><text x="${cx}" y="${cy}" fill="${i%6==1?'#2B1A12':'#fff'}" font-family="Nunito" font-weight="800" font-size="${n>3?10:11}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${am*180/Math.PI+90} ${cx} ${cy})">${esc(lab)}</text>`});return`<svg viewBox="0 0 200 200" id="wh" role="img" aria-label="Roleta com ${n} opções">${g}<circle cx="100" cy="100" r="96" fill="none" stroke="#2B1A12" stroke-width="3"/><circle cx="100" cy="100" r="10" fill="#2B1A12"/></svg>`}
 const SHEETS={
 how:()=>`<h3>Como funciona</h3><p><b>1.</b> Crie uma sala e chame o grupo por QR, código ou link. Ninguém precisa de cadastro.</p><p><b>2.</b> Cada um diz, em segredo, o que não pode comer, quanto pode gastar e o que está a fim. Dá para sugerir um lugar.</p><p><b>3.</b> Todos votam nos lugares que servem para o grupo. Se empatar, a roleta decide.</p><button class="btn" data-close>Entendi</button>`,
 help:()=>`<h3>Como funciona a votação</h3><p>Cada pessoa vota em segredo em cada lugar:</p><p><b style="color:var(--manjericao)">✓ Sim</b> vale 2 pontos · <b>~ Tanto faz</b> vale 1 · <b style="color:var(--tomate-esc)">✕ Não</b> veta o lugar.</p><p>Vence quem somar mais pontos sem nenhum veto. Se empatar, a roleta sorteia entre os empatados.</p><button class="btn" data-close>Entendi</button>`,
@@ -272,11 +279,11 @@ let toastT,waitT,undoFn=null;
 function toast(m,label,fn){const t=app.querySelector('.toast');undoFn=fn||null;t.innerHTML=`<span>${esc(m)}</span>${fn?`<button data-undotoast>${label}</button>`:''}`;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove('on');undoFn=null},fn?5000:2200)}
 function joinSim(){clearInterval(S.joinT);const q=['João','Bete','Rafa'].filter(n=>!S.room.includes(n));if(!q.length){S.joinT=0;return}
  S.joinT=setInterval(()=>{if(S.scr!=='sala'){return}const n=q.shift();if(n&&!S.room.includes(n)&&!S.roomGone.includes(n))S.room.push(n);if(!q.length){clearInterval(S.joinT);S.joinT=0}render(1)},700)}
-function go(s){S.scr=s;S.sheet=null;S.codeErr='';S.addErr='';
+function go(s){const prev=S.scr;S.scr=s;S.sheet=null;S.codeErr='';S.addErr='';
  if(s==='vote'){S.i=0;S.hist=[];S.v={}}
  if(s==='roleta')S.spun=0;
  if(s==='pref')S.sugErr='';
- if(s==='wait'){S.ready=0;clearInterval(waitT);const tot=others().length;waitT=setInterval(()=>{if(S.scr!=='wait'||S.ready>=tot){clearInterval(waitT);return}S.ready++;render(1)},700)}
+ if(s==='wait'&&!(prev==='vote'&&S.ready>=others().length)){S.ready=0;clearInterval(waitT);const tot=others().length;waitT=setInterval(()=>{if(S.scr!=='wait'||S.ready>=tot){clearInterval(waitT);return}S.ready++;render(1)},700)}
  render();try{history.replaceState(null,'','#'+s)}catch(e){}}
 function render(keep){const b0=app.querySelector('.body'),y=b0?b0.scrollTop:0,fid=document.activeElement&&app.contains(document.activeElement)?document.activeElement.id:null,vals={};
  app.querySelectorAll('input[type=text]').forEach(i=>vals[i.id]=i.value);
@@ -307,7 +314,7 @@ function prep(k){/* abre qualquer tela direto, com dados coerentes */
  if(['placar','roleta','win'].includes(k)){S.v={};groupOpts().forEach(r=>S.v[r.id]=(r.id=='pz'||r.id=='ct')?2:1);V.placar()}
  if(k==='roleta'&&S.tie.length<2)S.tie=R.filter(r=>r.id=='pz'||r.id=='ct');
  if(k==='win'){S.win=S.win||R[1];S.scr2=null}
- if(k==='novogrupo')S.ng={name:'',members:['Mari'],err:'',nameErr:''};
+ if(k==='novogrupo')S.ng={name:'',members:['Mari'],err:'',nameErr:'',code:newCode()};
  if(k==='grupo'){if(!S.groups.length)S.groups=init().groups;S.gid=S.groups[0].id}
  if(k==='mveto'||k==='mpass'){S.turn=0;S.vet=[];if(S.mesa.length<2)S.mesa=['Mari','João','Bete','Rafa']}}
 app.addEventListener('click',e=>{
@@ -321,7 +328,7 @@ app.addEventListener('click',e=>{
  else if('confirmLeave' in d)go('wait');
  else if('newroom' in d){S.sala='temp';startRoom(['Mari'],'novo')}
  else if(d.group){S.gid=d.group;go('grupo')}
- else if('newgroup' in d){S.ng={name:'',members:['Mari'],err:'',nameErr:''};go('novogrupo')}
+ else if('newgroup' in d){S.ng={name:'',members:['Mari'],err:'',nameErr:'',code:newCode()};go('novogrupo')}
  else if('ngadd' in d){const inp=app.querySelector('#ngadd'),v=inp.value.trim().replace(/\s+/g,' ');
   if(!v)S.ng.err='Digite o nome da pessoa.';
   else if(S.ng.members.some(n=>n.toLocaleLowerCase('pt-BR')===v.toLocaleLowerCase('pt-BR')))S.ng.err=v+' já está no grupo.';
@@ -330,7 +337,7 @@ app.addEventListener('click',e=>{
  else if(d.ngremove){S.ng.members=S.ng.members.filter(n=>n!==d.ngremove);render(1)}
  else if('creategroup' in d){const nm=S.ng.name.trim().replace(/\s+/g,' ');
   if(S.groups.some(g=>g.name.toLocaleLowerCase('pt-BR')===nm.toLocaleLowerCase('pt-BR'))){S.ng.nameErr='Já existe um grupo com esse nome.';render(1);return}
-  const g={id:'g'+Date.now(),name:nm,members:[...S.ng.members],last:null};S.groups.push(g);S.gid=g.id;go('grupo');toast('Grupo “'+nm+'” criado')}
+  const g={id:'g'+Date.now(),code:S.ng.code,name:nm,members:[...S.ng.members],last:null};S.groups.push(g);S.gid=g.id;go('grupo');toast('Grupo “'+nm+'” criado')}
  else if(d.gremove){const g=grp(),n=d.gremove,i=g.members.indexOf(n);g.members.splice(i,1);render(1);toast(n+' saiu do grupo','Desfazer',()=>{if(!g.members.includes(n))g.members.splice(i,0,n);render(1)})}
  else if('gadd' in d)addPerson();
  else if('delgroup' in d){const g=grp(),i=S.groups.indexOf(g);S.groups.splice(i,1);S.gid=null;go('home');toast('Grupo excluído','Desfazer',()=>{S.groups.splice(i,0,g);render(1)})}
@@ -340,7 +347,8 @@ app.addEventListener('click',e=>{
  else if(d.sala){S.sala=d.sala;render(1)}
  else if(d.tag){S.tags=S.tags.includes(d.tag)?S.tags.filter(x=>x!=d.tag):[...S.tags,d.tag];render(1)}
  else if(d.toast)toast(d.toast);
- else if('join' in d){const v=app.querySelector('#cod').value.trim().toUpperCase();if(!v)S.codeErr='Digite o código que aparece no celular de quem criou a sala.';else if(v!=='A0000')S.codeErr='Não achamos a sala “'+v+'”. Confira o código (para testar: A0000).';else{S.sala='temp';S.room=['Mari','João','Bete','Rafa'];S.roomGone=[];S.from='codigo';S.sugs=[];go('pref');return}render(1)}
+ else if('join' in d){const v=app.querySelector('#cod').value.trim().toUpperCase();if(!v)S.codeErr='Digite o código que aparece no celular de quem criou a sala.';else if(S.groups.some(g=>g.code===v)){const g=S.groups.find(g=>g.code===v);S.gid=g.id;go('grupo');toast('Você já faz parte deste grupo');return}
+  else if(v!=='A0000')S.codeErr='Nenhuma sala ou grupo com o código “'+v+'”. Confira e tente de novo (para testar: A0000).';else{S.sala='temp';S.room=['Mari','João','Bete','Rafa'];S.roomGone=[];S.from='codigo';S.sugs=[];go('pref');return}render(1)}
  else if('addsug' in d)addSug();
  else if(d.delsug){S.sugs=S.sugs.filter(s=>s.id!==d.delsug);render(1)}
  else if(d.vote!==undefined){const o=groupOpts();S.hist.push(o[S.i].id);S.v[o[S.i].id]=+d.vote;if(S.i<o.length-1){S.i++;render()}else{S.scr='placar';render();try{history.replaceState(null,'','#placar')}catch(e){}}}
@@ -349,7 +357,7 @@ app.addEventListener('click',e=>{
  else if('revote' in d)go('vote');
  else if(d.fb!==undefined){S.fb=1;render(1)}
  else if('finish' in d){const w=S.win;let msg='Bom almoço!';
-  if(S.scr2!=='mesa'){if(S.from==='grupo'){const g=grp();if(g)g.last=w.n}else if(S.sala==='fixa'){S.groups.push({id:'g'+Date.now(),name:'Grupo de '+new Date().toLocaleDateString('pt-BR'),members:[...S.room],last:w.n});msg='Grupo salvo em “Seus grupos”'}}
+  if(S.scr2!=='mesa'){if(S.from==='grupo'){const g=grp();if(g)g.last=w.n}else if(S.sala==='fixa'){S.groups.push({id:'g'+Date.now(),code:newCode(),name:'Grupo de '+new Date().toLocaleDateString('pt-BR'),members:[...S.room],last:w.n});msg='Grupo salvo em “Seus grupos”'}}
   S.scr2=null;S.sala='temp';go('home');toast(msg)}
  else if(d.mp){S.mesa=S.mesa.includes(d.mp)?S.mesa.filter(x=>x!=d.mp):Object.keys(PEOPLE).filter(k=>S.mesa.includes(k)||k===d.mp);render(1)}
  else if(d.mn){S.mn=+d.mn;render(1)}
